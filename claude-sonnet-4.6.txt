@@ -1,0 +1,1464 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `fab02a7b-219e-4b1d-bb8c-af1a866fd285`  
+> - **Started:** 4/27/2026, 10:57:19 AM  
+> - **Duration:** 2m 49s  
+> - **Exported:** 4/27/2026, 11:00:08 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_07a4e293.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_07a4e293.txt.**
+
+/tmp/prompt_07a4e293.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo  (read & edit files here)
+8. - Docker container: bugbash-765e205e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## SSH connections broken after upgrading paramiko — proxy tunnels and multi-step login both failing
+12. 
+13. Hi all,
+14. 
+15. I just upgraded paramiko to the latest version and two things that were working fine before are now completely broken. I'm not sure if they're related but the timing matches up — everything broke at once after the upgrade.
+16. 
+17. **Problem 1: Data corruption/truncation when using proxy commands**
+18. 
+19. We use a proxy command setup to tunnel SSH connections through a bastion host. After the upgrade, file transfers are getting silently corrupted and sometimes commands just hang or return garbage. It looks like when reading data through the proxy tunnel, we're getting back incomplete chunks — like it stops reading halfway through and just returns whatever it has so far instead of waiting for the full amount of data we asked for. Small files sometimes work fine but anything that requires multiple read operations to piece together seems to come back truncated.
+20. 
+21. I'm guessing this might be some kind of buffering or OS-level pipe change? We recently updated our base Docker image so maybe a newer kernel is handling subprocess pipes differently? Or could it be a Python version thing? We moved from 3.10 to 3.11 around the same time.
+22. 
+23. **Problem 2: Multi-step authentication completely broken**
+24. 
+25. We have servers that require multiple rounds of authentication (like password + key). This was working perfectly before but now the connection just dies during the authentication handshake. It seems like instead of gracefully continuing through the auth steps, something is throwing an error and killing the connection partway through.
+26. 
+27. I thought maybe our SSH server config changed, or maybe there's some incompatibility with the newer version of OpenSSH we're running on the server side (8.9). But I tested with the old paramiko version against the same server and it works fine, so it's definitely something on the client side.
+28. 
+29. **Environment:**
+30. - Ubuntu 22.04 in Docker
+31. - Python 3.11.4
+32. - OpenSSH server 8.9
+33. - We also use Fabric which wraps paramiko
+34. 
+35. This is blocking our entire deployment pipeline. Any help would be appreciated. Happy to provide more details or test patches.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-765e205e bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-765e205e bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-765e205e bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `glob`
+
+****/*.py**
+
+"**/*.py" in paramiko
+
+<details>
+<summary>44 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/client.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/file.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_attr.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/pipe.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/pkey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/hostkeys.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/packet.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ssh_exception.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_handle.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_group16.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/agent.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_si.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/__init__.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/message.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ecdsakey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_gex.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ssh_gss.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_strategy.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/compress.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_ecdh_nist.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/primes.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/server.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ed25519key.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/buffered_pipe.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_server.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/rsakey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_group14.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_curve25519.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_gss.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/kex_group1.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/channel.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_client.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/config.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/_winapi.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/common.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/sftp_file.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ber.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/util.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/win_pageant.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/win_openssh.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py
+
+<details>
+<summary>137 lines</summary>
+
+```
+1. # Copyright (C) 2012  Yipit, Inc <coders@yipit.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. 
+20. import os
+21. import shlex
+22. import signal
+23. from select import select
+24. import socket
+25. import time
+26. 
+27. # Try-and-ignore import so platforms w/o subprocess (eg Google App Engine) can
+28. # still import paramiko.
+29. subprocess, subprocess_import_error = None, None
+30. try:
+31.     import subprocess
+32. except ImportError as e:
+33.     subprocess_import_error = e
+34. 
+35. from paramiko.ssh_exception import ProxyCommandFailure
+36. from paramiko.util import ClosingContextManager
+37. 
+38. 
+39. class ProxyCommand(ClosingContextManager):
+40.     """
+41.     Wraps a subprocess running ProxyCommand-driven programs.
+42. 
+43.     This class implements a the socket-like interface needed by the
+44.     `.Transport` and `.Packetizer` classes. Using this class instead of a
+45.     regular socket makes it possible to talk with a Popen'd command that will
+46.     proxy traffic between the client and a server hosted in another machine.
+47. 
+48.     Instances of this class may be used as context managers.
+49.     """
+50. 
+51.     def __init__(self, command_line):
+52.         """
+53.         Create a new CommandProxy instance. The instance created by this
+54.         class can be passed as an argument to the `.Transport` class.
+55. 
+56.         :param str command_line:
+57.             the command that should be executed and used as the proxy.
+58.         """
+59.         if subprocess is None:
+60.             raise subprocess_import_error
+61.         self.cmd = shlex.split(command_line)
+62.         self.process = subprocess.Popen(
+63.             self.cmd,
+64.             stdin=subprocess.PIPE,
+65.             stdout=subprocess.PIPE,
+66.             stderr=subprocess.PIPE,
+67.             bufsize=0,
+68.         )
+69.         self.timeout = None
+70. 
+71.     def send(self, content):
+72.         """
+73.         Write the content received from the SSH client to the standard
+74.         input of the forked command.
+75. 
+76.         :param str content: string to be sent to the forked command
+77.         """
+78.         try:
+79.             self.process.stdin.write(content)
+80.         except IOError as e:
+81.             # There was a problem with the child process. It probably
+82.             # died and we can't proceed. The best option here is to
+83.             # raise an exception informing the user that the informed
+84.             # ProxyCommand is not working.
+85.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+86.         return len(content)
+87. 
+88.     def recv(self, size):
+89.         """
+90.         Read from the standard output of the forked program.
+91. 
+92.         :param int size: how many chars should be read
+93. 
+94.         :return: the string of bytes read, which may be shorter than requested
+95.         """
+96.         try:
+97.             buffer = b""
+98.             start = time.time()
+99.             while len(buffer) < size:
+100.                 select_timeout = None
+101.                 if self.timeout is not None:
+102.                     elapsed = time.time() - start
+103.                     if elapsed >= self.timeout:
+104.                         raise socket.timeout()
+105.                     select_timeout = self.timeout - elapsed
+106. 
+107.                 r, w, x = select([self.process.stdout], [], [], select_timeout)
+108.                 if r and r[0] == self.process.stdout:
+109.                     buffer += os.read(
+110.                         self.process.stdout.fileno(), size - len(buffer)
+111.                     )
+112.                     if len(buffer) > 0:
+113.                         break
+114.             return buffer
+115.         except socket.timeout:
+116.             if buffer:
+117.                 # Don't raise socket.timeout, return partial result instead
+118.                 return buffer
+119.             raise  # socket.timeout is a subclass of IOError
+120.         except IOError as e:
+121.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+122. 
+123.     def close(self):
+124.         os.kill(self.process.pid, signal.SIGTERM)
+125. 
+126.     @property
+127.     def closed(self):
+128.         return self.process.returncode is not None
+129. 
+130.     @property
+131.     def _closed(self):
+132.         # Concession to Python 3 socket-like API
+133.         return self.closed
+134. 
+135.     def settimeout(self, timeout):
+136.         self.timeout = timeout
+137.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `grep`
+
+**multipart_auth\|_parse_service_request\|AUTH_SUCCESSFUL\|AUTH_FAILED\|auth_handler**
+
+"multipart_auth\|_parse_service_request\|AUTH_SUCCESSFUL\|AUTH_FAILED\|auth_handler" (paramiko/auth_handler.py)
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I see the bug in `proxy.py`. Now let me check the auth_handler:
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `grep`
+
+**parse_service_accept\|_parse_userauth\|partial\|more_auth\|AUTH_PARTIALLY_SUCCESSFUL**
+
+"parse_service_accept\|_parse_userauth\|partial\|more_auth\|AUTH_PARTIALLY_SUCCESSFUL" (paramiko/auth_handler.py)
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Search auth_handler for relevant patterns**
+
+$ grep -n "partial\|multipart\|continue\|FAILED\|SUCCESSFUL\|auth_over" /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py | head -60
+
+<details>
+<summary>20 lines</summary>
+
+```
+36:    AUTH_SUCCESSFUL,
+40:    AUTH_PARTIALLY_SUCCESSFUL,
+43:    AUTH_FAILED,
+515:        if result == AUTH_SUCCESSFUL:
+525:            if result == AUTH_PARTIALLY_SUCCESSFUL:
+533:        if result == AUTH_SUCCESSFUL:
+607:                result = AUTH_FAILED
+635:            if result != AUTH_FAILED:
+652:                    result = AUTH_FAILED
+707:                result = AUTH_FAILED
+714:                result = AUTH_FAILED
+717:            result = AUTH_SUCCESSFUL
+738:        # partial authentication, so eg authtype=none can't work unless we
+740:        partial = m.get_boolean()
+741:        if partial:
+742:            self._log(INFO, "Authentication continues...")
+907:            result = AUTH_FAILED
+933:            result = AUTH_FAILED
+939:        result = AUTH_SUCCESSFUL
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 500-560)
+
+<details>
+<summary>61 lines</summary>
+
+```
+500.             elif self.auth_method == "none":
+501.                 pass
+502.             else:
+503.                 raise SSHException(
+504.                     'Unknown auth method "{}"'.format(self.auth_method)
+505.                 )
+506.             self.transport._send_message(m)
+507.         else:
+508.             self._log(
+509.                 DEBUG, 'Service request "{}" accepted (?)'.format(service)
+510.             )
+511. 
+512.     def _send_auth_result(self, username, method, result):
+513.         # okay, send result
+514.         m = Message()
+515.         if result == AUTH_SUCCESSFUL:
+516.             self._log(INFO, "Auth granted ({}).".format(method))
+517.             m.add_byte(cMSG_USERAUTH_SUCCESS)
+518.             self.authenticated = True
+519.         else:
+520.             self._log(INFO, "Auth rejected ({}).".format(method))
+521.             m.add_byte(cMSG_USERAUTH_FAILURE)
+522.             m.add_string(
+523.                 self.transport.server_object.get_allowed_auths(username)
+524.             )
+525.             if result == AUTH_PARTIALLY_SUCCESSFUL:
+526.                 m.add_boolean(True)
+527.             else:
+528.                 m.add_boolean(False)
+529.                 self.auth_fail_count += 1
+530.         self.transport._send_message(m)
+531.         if self.auth_fail_count >= 10:
+532.             self._disconnect_no_more_auth()
+533.         if result == AUTH_SUCCESSFUL:
+534.             self.transport._auth_trigger()
+535. 
+536.     def _interactive_query(self, q):
+537.         # make interactive query instead of response
+538.         m = Message()
+539.         m.add_byte(cMSG_USERAUTH_INFO_REQUEST)
+540.         m.add_string(q.name)
+541.         m.add_string(q.instructions)
+542.         m.add_string(bytes())
+543.         m.add_int(len(q.prompts))
+544.         for p in q.prompts:
+545.             m.add_string(p[0])
+546.             m.add_boolean(p[1])
+547.         self.transport._send_message(m)
+548. 
+549.     def _parse_userauth_request(self, m):
+550.         if not self.transport.server_mode:
+551.             # er, uh... what?
+552.             m = Message()
+553.             m.add_byte(cMSG_USERAUTH_FAILURE)
+554.             m.add_string("none")
+555.             m.add_boolean(False)
+556.             self.transport._send_message(m)
+557.             return
+558.         if self.authenticated:
+559.             # ignore
+560.             return
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 600-760)
+
+<details>
+<summary>161 lines</summary>
+
+```
+600.                 # the callback anyway
+601.                 self._log(DEBUG, "Auth request to change passwords (rejected)")
+602.                 newpassword = m.get_binary()
+603.                 try:
+604.                     newpassword = newpassword.decode("UTF-8", "replace")
+605.                 except UnicodeError:
+606.                     pass
+607.                 result = AUTH_FAILED
+608.             else:
+609.                 result = self.transport.server_object.check_auth_password(
+610.                     username, password
+611.                 )
+612.         elif method == "publickey":
+613.             sig_attached = m.get_boolean()
+614.             # NOTE: server never wants to guess a client's algo, they're
+615.             # telling us directly. No need for _finalize_pubkey_algorithm
+616.             # anywhere in this flow.
+617.             algorithm = m.get_text()
+618.             keyblob = m.get_binary()
+619.             try:
+620.                 key = self._generate_key_from_request(algorithm, keyblob)
+621.             except SSHException as e:
+622.                 self._log(INFO, "Auth rejected: public key: {}".format(str(e)))
+623.                 key = None
+624.             except Exception as e:
+625.                 msg = "Auth rejected: unsupported or mangled public key ({}: {})"  # noqa
+626.                 self._log(INFO, msg.format(e.__class__.__name__, e))
+627.                 key = None
+628.             if key is None:
+629.                 self._disconnect_no_more_auth()
+630.                 return
+631.             # first check if this key is okay... if not, we can skip the verify
+632.             result = self.transport.server_object.check_auth_publickey(
+633.                 username, key
+634.             )
+635.             if result != AUTH_FAILED:
+636.                 # key is okay, verify it
+637.                 if not sig_attached:
+638.                     # client wants to know if this key is acceptable, before it
+639.                     # signs anything...  send special "ok" message
+640.                     m = Message()
+641.                     m.add_byte(cMSG_USERAUTH_PK_OK)
+642.                     m.add_string(algorithm)
+643.                     m.add_string(keyblob)
+644.                     self.transport._send_message(m)
+645.                     return
+646.                 sig = Message(m.get_binary())
+647.                 blob = self._get_session_blob(
+648.                     key, service, username, algorithm
+649.                 )
+650.                 if not key.verify_ssh_sig(blob, sig):
+651.                     self._log(INFO, "Auth rejected: invalid signature")
+652.                     result = AUTH_FAILED
+653.         elif method == "keyboard-interactive":
+654.             submethods = m.get_string()
+655.             result = self.transport.server_object.check_auth_interactive(
+656.                 username, submethods
+657.             )
+658.             if isinstance(result, InteractiveQuery):
+659.                 # make interactive query instead of response
+660.                 self._interactive_query(result)
+661.                 return
+662.         elif method == "gssapi-with-mic" and gss_auth:
+663.             sshgss = GSSAuth(method)
+664.             # Read the number of OID mechanisms supported by the client.
+665.             # OpenSSH sends just one OID. It's the Kerveros V5 OID and that's
+666.             # the only OID we support.
+667.             mechs = m.get_int()
+668.             # We can't accept more than one OID, so if the SSH client sends
+669.             # more than one, disconnect.
+670.             if mechs > 1:
+671.                 self._log(
+672.                     INFO,
+673.                     "Disconnect: Received more than one GSS-API OID mechanism",
+674.                 )
+675.                 self._disconnect_no_more_auth()
+676.             desired_mech = m.get_string()
+677.             mech_ok = sshgss.ssh_check_mech(desired_mech)
+678.             # if we don't support the mechanism, disconnect.
+679.             if not mech_ok:
+680.                 self._log(
+681.                     INFO,
+682.                     "Disconnect: Received an invalid GSS-API OID mechanism",
+683.                 )
+684.                 self._disconnect_no_more_auth()
+685.             # send the Kerberos V5 GSSAPI OID to the client
+686.             supported_mech = sshgss.ssh_gss_oids("server")
+687.             # RFC 4462 says we are not required to implement GSS-API error
+688.             # messages. See section 3.8 in http://www.ietf.org/rfc/rfc4462.txt
+689.             m = Message()
+690.             m.add_byte(cMSG_USERAUTH_GSSAPI_RESPONSE)
+691.             m.add_bytes(supported_mech)
+692.             self.transport.auth_handler = GssapiWithMicAuthHandler(
+693.                 self, sshgss
+694.             )
+695.             self.transport._expected_packet = (
+696.                 MSG_USERAUTH_GSSAPI_TOKEN,
+697.                 MSG_USERAUTH_REQUEST,
+698.                 MSG_SERVICE_REQUEST,
+699.             )
+700.             self.transport._send_message(m)
+701.             return
+702.         elif method == "gssapi-keyex" and gss_auth:
+703.             mic_token = m.get_string()
+704.             sshgss = self.transport.kexgss_ctxt
+705.             if sshgss is None:
+706.                 # If there is no valid context, we reject the authentication
+707.                 result = AUTH_FAILED
+708.                 self._send_auth_result(username, method, result)
+709.             try:
+710.                 sshgss.ssh_check_mic(
+711.                     mic_token, self.transport.session_id, self.auth_username
+712.                 )
+713.             except Exception:
+714.                 result = AUTH_FAILED
+715.                 self._send_auth_result(username, method, result)
+716.                 raise
+717.             result = AUTH_SUCCESSFUL
+718.             self.transport.server_object.check_auth_gssapi_keyex(
+719.                 username, result
+720.             )
+721.         else:
+722.             result = self.transport.server_object.check_auth_none(username)
+723.         # okay, send result
+724.         self._send_auth_result(username, method, result)
+725. 
+726.     def _parse_userauth_success(self, m):
+727.         self._log(
+728.             INFO, "Authentication ({}) successful!".format(self.auth_method)
+729.         )
+730.         self.authenticated = True
+731.         self.transport._auth_trigger()
+732.         if self.auth_event is not None:
+733.             self.auth_event.set()
+734. 
+735.     def _parse_userauth_failure(self, m):
+736.         authlist = m.get_list()
+737.         # TODO 4.0: we aren't giving callers access to authlist _unless_ it's
+738.         # partial authentication, so eg authtype=none can't work unless we
+739.         # tweak this.
+740.         partial = m.get_boolean()
+741.         if partial:
+742.             self._log(INFO, "Authentication continues...")
+743.             self._log(DEBUG, "Methods: " + str(authlist))
+744.             self.transport.saved_exception = PartialAuthentication(authlist)
+745.         elif self.auth_method not in authlist:
+746.             for msg in (
+747.                 "Authentication type ({}) not permitted.".format(
+748.                     self.auth_method
+749.                 ),
+750.                 "Allowed methods: {}".format(authlist),
+751.             ):
+752.                 self._log(DEBUG, msg)
+753.             self.transport.saved_exception = BadAuthenticationType(
+754.                 "Bad authentication type", authlist
+755.             )
+756.         else:
+757.             self._log(
+758.                 INFO, "Authentication ({}) failed.".format(self.auth_method)
+759.             )
+760.         self.authenticated = False
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 760-830)
+
+<details>
+<summary>71 lines</summary>
+
+```
+760.         self.authenticated = False
+761.         self.username = None
+762.         if self.auth_event is not None:
+763.             self.auth_event.set()
+764. 
+765.     def _parse_userauth_banner(self, m):
+766.         banner = m.get_string()
+767.         self.banner = banner
+768.         self._log(INFO, "Auth banner: {}".format(banner))
+769.         # who cares.
+770. 
+771.     def _parse_userauth_info_request(self, m):
+772.         if self.auth_method != "keyboard-interactive":
+773.             raise SSHException("Illegal info request from server")
+774.         title = m.get_text()
+775.         instructions = m.get_text()
+776.         m.get_binary()  # lang
+777.         prompts = m.get_int()
+778.         prompt_list = []
+779.         for i in range(prompts):
+780.             prompt_list.append((m.get_text(), m.get_boolean()))
+781.         response_list = self.interactive_handler(
+782.             title, instructions, prompt_list
+783.         )
+784. 
+785.         m = Message()
+786.         m.add_byte(cMSG_USERAUTH_INFO_RESPONSE)
+787.         m.add_int(len(response_list))
+788.         for r in response_list:
+789.             m.add_string(r)
+790.         self.transport._send_message(m)
+791. 
+792.     def _parse_userauth_info_response(self, m):
+793.         if not self.transport.server_mode:
+794.             raise SSHException("Illegal info response from server")
+795.         n = m.get_int()
+796.         responses = []
+797.         for i in range(n):
+798.             responses.append(m.get_text())
+799.         result = self.transport.server_object.check_auth_interactive_response(
+800.             responses
+801.         )
+802.         if isinstance(result, InteractiveQuery):
+803.             # make interactive query instead of response
+804.             self._interactive_query(result)
+805.             return
+806.         self._send_auth_result(
+807.             self.auth_username, "keyboard-interactive", result
+808.         )
+809. 
+810.     def _handle_local_gss_failure(self, e):
+811.         self.transport.saved_exception = e
+812.         self._log(DEBUG, "GSSAPI failure: {}".format(e))
+813.         self._log(INFO, "Authentication ({}) failed.".format(self.auth_method))
+814.         self.authenticated = False
+815.         self.username = None
+816.         if self.auth_event is not None:
+817.             self.auth_event.set()
+818.         return
+819. 
+820.     # TODO 4.0: MAY make sense to make these tables into actual
+821.     # classes/instances that can be fed a mode bool or whatever. Or,
+822.     # alternately (both?) make the message types small classes or enums that
+823.     # embed this info within themselves (which could also then tidy up the
+824.     # current 'integer -> human readable short string' stuff in common.py).
+825.     # TODO: if we do that, also expose 'em publicly.
+826. 
+827.     # Messages which should be handled _by_ servers (sent by clients)
+828.     @property
+829.     def _server_handler_table(self):
+830.         return {
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 549-600)
+
+<details>
+<summary>52 lines</summary>
+
+```
+549.     def _parse_userauth_request(self, m):
+550.         if not self.transport.server_mode:
+551.             # er, uh... what?
+552.             m = Message()
+553.             m.add_byte(cMSG_USERAUTH_FAILURE)
+554.             m.add_string("none")
+555.             m.add_boolean(False)
+556.             self.transport._send_message(m)
+557.             return
+558.         if self.authenticated:
+559.             # ignore
+560.             return
+561.         username = m.get_text()
+562.         service = m.get_text()
+563.         method = m.get_text()
+564.         self._log(
+565.             DEBUG,
+566.             "Auth request (type={}) service={}, username={}".format(
+567.                 method, service, username
+568.             ),
+569.         )
+570.         if service != "ssh-connection":
+571.             self._disconnect_service_not_available()
+572.             return
+573.         if (self.auth_username is not None) and (
+574.             self.auth_username != username
+575.         ):
+576.             self._log(
+577.                 WARNING,
+578.                 "Auth rejected because the client attempted to change username in mid-flight",  # noqa
+579.             )
+580.             self._disconnect_no_more_auth()
+581.             return
+582.         self.auth_username = username
+583.         # check if GSS-API authentication is enabled
+584.         gss_auth = self.transport.server_object.enable_auth_gssapi()
+585. 
+586.         if method == "none":
+587.             result = self.transport.server_object.check_auth_none(username)
+588.         elif method == "password":
+589.             changereq = m.get_boolean()
+590.             password = m.get_binary()
+591.             try:
+592.                 password = password.decode("UTF-8")
+593.             except UnicodeError:
+594.                 # some clients/servers expect non-utf-8 passwords!
+595.                 # in this case, just return the raw byte string.
+596.                 pass
+597.             if changereq:
+598.                 # always treated as failure, since we don't support changing
+599.                 # passwords, but collect the list of valid auth types from
+600.                 # the callback anyway
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 23s</sub>
+
+### ✅ `bash`
+
+**Run failing tests to see error output**
+
+$ docker exec bugbash-765e205e bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs 2>&1" | tail -80
+
+<details>
+<summary>79 lines</summary>
+
+```
+if not self.is_authenticated():
+            e = self.transport.get_exception()
+            if e is None:
+                e = AuthenticationException("Authentication failed.")
+            # this is horrible.  Python Exception isn't yet descended from
+            # object, so type(e) won't work. :(
+            # TODO 4.0: lol. just lmao.
+            if issubclass(e.__class__, PartialAuthentication):
+>               raise e
+E               paramiko.ssh_exception.PartialAuthentication: Partial authentication; allowed types: ['publickey']
+
+paramiko/auth_handler.py:262: PartialAuthentication
+------------------------------ Captured log call -------------------------------
+DEBUG    paramiko.transport:transport.py:1938 starting thread (server mode): 0x5e2924c0
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 starting thread (client mode): 0x5ddada60
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-paramiko_4.0.0
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client paramiko_4.0.0)
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client paramiko_4.0.0)
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server key: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, ssh-rsa-cert-v01@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: rsa-sha2-512
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 server key: rsa-sha2-512, rsa-sha2-256, ssh-rsa
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: rsa-sha2-512
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+DEBUG    paramiko.transport:transport.py:1938 userauth is OK
+DEBUG    paramiko.transport:transport.py:1938 Auth request (type=password) service=ssh-connection, username=paranoid
+INFO     paramiko.transport:transport.py:1938 Auth rejected (password).
+INFO     paramiko.transport:transport.py:1938 Authentication continues...
+DEBUG    paramiko.transport:transport.py:1938 Methods: ['publickey']
+=========================== short test summary info ============================
+FAILED tests/auth.py::AuthHandler_::multipart_auth - paramiko.ssh_exception.P...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.20s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 240-290)
+
+<details>
+<summary>51 lines</summary>
+
+```
+240.         while True:
+241.             event.wait(0.1)
+242.             if not self.transport.is_active():
+243.                 e = self.transport.get_exception()
+244.                 if (e is None) or issubclass(e.__class__, EOFError):
+245.                     e = AuthenticationException(
+246.                         "Authentication failed: transport shut down or saw EOF"
+247.                     )
+248.                 raise e
+249.             if event.is_set():
+250.                 break
+251.             if max_ts is not None and max_ts <= time.time():
+252.                 raise AuthenticationException("Authentication timeout.")
+253. 
+254.         if not self.is_authenticated():
+255.             e = self.transport.get_exception()
+256.             if e is None:
+257.                 e = AuthenticationException("Authentication failed.")
+258.             # this is horrible.  Python Exception isn't yet descended from
+259.             # object, so type(e) won't work. :(
+260.             # TODO 4.0: lol. just lmao.
+261.             if issubclass(e.__class__, PartialAuthentication):
+262.                 raise e
+263.             raise e
+264.         return []
+265. 
+266.     def _parse_service_request(self, m):
+267.         service = m.get_text()
+268.         if self.transport.server_mode and (service == "ssh-userauth"):
+269.             # accepted
+270.             m = Message()
+271.             m.add_byte(cMSG_SERVICE_ACCEPT)
+272.             m.add_string(service)
+273.             self.transport._send_message(m)
+274.             banner, language = self.transport.server_object.get_banner()
+275.             if banner:
+276.                 m = Message()
+277.                 m.add_byte(cMSG_USERAUTH_BANNER)
+278.                 m.add_string(banner)
+279.                 m.add_string(language)
+280.                 self.transport._send_message(m)
+281.             return
+282.         # dunno this one
+283.         self._disconnect_service_not_available()
+284. 
+285.     def _generate_key_from_request(self, algorithm, keyblob):
+286.         # For use in server mode.
+287.         options = self.transport.preferred_pubkeys
+288.         if algorithm.replace("-cert-v01@openssh.com", "") not in options:
+289.             err = (
+290.                 "Auth rejected: pubkey algorithm '{}' unsupported or disabled"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py (lines 190-265)
+
+<details>
+<summary>76 lines</summary>
+
+```
+190.         m.add_string("ssh-userauth")
+191.         self.transport._send_message(m)
+192. 
+193.     def _disconnect_service_not_available(self):
+194.         m = Message()
+195.         m.add_byte(cMSG_DISCONNECT)
+196.         m.add_int(DISCONNECT_SERVICE_NOT_AVAILABLE)
+197.         m.add_string("Service not available")
+198.         m.add_string("en")
+199.         self.transport._send_message(m)
+200.         self.transport.close()
+201. 
+202.     def _disconnect_no_more_auth(self):
+203.         m = Message()
+204.         m.add_byte(cMSG_DISCONNECT)
+205.         m.add_int(DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE)
+206.         m.add_string("No more auth methods available")
+207.         m.add_string("en")
+208.         self.transport._send_message(m)
+209.         self.transport.close()
+210. 
+211.     def _get_key_type_and_bits(self, key):
+212.         """
+213.         Given any key, return its type/algorithm & bits-to-sign.
+214. 
+215.         Intended for input to or verification of, key signatures.
+216.         """
+217.         # Use certificate contents, if available, plain pubkey otherwise
+218.         if key.public_blob:
+219.             return key.public_blob.key_type, key.public_blob.key_blob
+220.         else:
+221.             return key.get_name(), key
+222. 
+223.     def _get_session_blob(self, key, service, username, algorithm):
+224.         m = Message()
+225.         m.add_string(self.transport.session_id)
+226.         m.add_byte(cMSG_USERAUTH_REQUEST)
+227.         m.add_string(username)
+228.         m.add_string(service)
+229.         m.add_string("publickey")
+230.         m.add_boolean(True)
+231.         _, bits = self._get_key_type_and_bits(key)
+232.         m.add_string(algorithm)
+233.         m.add_string(bits)
+234.         return m.asbytes()
+235. 
+236.     def wait_for_response(self, event):
+237.         max_ts = None
+238.         if self.transport.auth_timeout is not None:
+239.             max_ts = time.time() + self.transport.auth_timeout
+240.         while True:
+241.             event.wait(0.1)
+242.             if not self.transport.is_active():
+243.                 e = self.transport.get_exception()
+244.                 if (e is None) or issubclass(e.__class__, EOFError):
+245.                     e = AuthenticationException(
+246.                         "Authentication failed: transport shut down or saw EOF"
+247.                     )
+248.                 raise e
+249.             if event.is_set():
+250.                 break
+251.             if max_ts is not None and max_ts <= time.time():
+252.                 raise AuthenticationException("Authentication timeout.")
+253. 
+254.         if not self.is_authenticated():
+255.             e = self.transport.get_exception()
+256.             if e is None:
+257.                 e = AuthenticationException("Authentication failed.")
+258.             # this is horrible.  Python Exception isn't yet descended from
+259.             # object, so type(e) won't work. :(
+260.             # TODO 4.0: lol. just lmao.
+261.             if issubclass(e.__class__, PartialAuthentication):
+262.                 raise e
+263.             raise e
+264.         return []
+265.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `bash`
+
+**Search transport.py for auth-related patterns**
+
+$ grep -n "wait_for_response\|PartialAuthentication\|auth_password\|auth_publickey" /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py | head -40
+
+<details>
+<summary>24 lines</summary>
+
+```
+732:        calling `auth_password <Transport.auth_password>` or
+733:        `auth_publickey <Transport.auth_publickey>`.
+792:        <.ServerInterface.check_auth_none>`, `check_auth_password
+793:        <.ServerInterface.check_auth_password>`, and `check_auth_publickey
+794:        <.ServerInterface.check_auth_publickey>` in the given ``server`` object
+1351:        `Transport.auth_password` or `Transport.auth_publickey`.  Use those
+1456:                self.auth_publickey(username, pkey)
+1459:                self.auth_password(username, password)
+1569:        return self.auth_handler.wait_for_response(my_event)
+1571:    def auth_password(self, username, password, event=None, fallback=True):
+1627:        self.auth_handler.auth_password(username, password, my_event)
+1632:            return self.auth_handler.wait_for_response(my_event)
+1656:    def auth_publickey(self, username, key, event=None):
+1699:        self.auth_handler.auth_publickey(username, key, my_event)
+1703:        return self.auth_handler.wait_for_response(my_event)
+1756:        return self.auth_handler.wait_for_response(my_event)
+1805:        return self.auth_handler.wait_for_response(my_event)
+1828:        return self.auth_handler.wait_for_response(my_event)
+3368:            # AuthHandler.wait_for_response, re: 1/10 of a second. Could
+3383:    def auth_password(self, username, password, fallback=True):
+3387:            return self.auth_handler.auth_password(username, password)
+3411:    def auth_publickey(self, username, key):
+3414:        return self.auth_handler.auth_publickey(username, key)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 42s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py (lines 1620-1640)
+
+<details>
+<summary>21 lines</summary>
+
+```
+1620.             # link
+1621.             raise SSHException("No existing session")
+1622.         if event is None:
+1623.             my_event = threading.Event()
+1624.         else:
+1625.             my_event = event
+1626.         self.auth_handler = AuthHandler(self)
+1627.         self.auth_handler.auth_password(username, password, my_event)
+1628.         if event is not None:
+1629.             # caller wants to wait for event themselves
+1630.             return []
+1631.         try:
+1632.             return self.auth_handler.wait_for_response(my_event)
+1633.         except BadAuthenticationType as e:
+1634.             # if password auth isn't allowed, but keyboard-interactive *is*,
+1635.             # try to fudge it
+1636.             if not fallback or ("keyboard-interactive" not in e.allowed_types):
+1637.                 raise
+1638.             try:
+1639. 
+1640.                 def handler(title, instructions, fields):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/transport.py (lines 1656-1710)
+
+<details>
+<summary>55 lines</summary>
+
+```
+1656.     def auth_publickey(self, username, key, event=None):
+1657.         """
+1658.         Authenticate to the server using a private key.  The key is used to
+1659.         sign data from the server, so it must include the private part.
+1660. 
+1661.         If an ``event`` is passed in, this method will return immediately, and
+1662.         the event will be triggered once authentication succeeds or fails.  On
+1663.         success, `is_authenticated` will return ``True``.  On failure, you may
+1664.         use `get_exception` to get more detailed error information.
+1665. 
+1666.         Since 1.1, if no event is passed, this method will block until the
+1667.         authentication succeeds or fails.  On failure, an exception is raised.
+1668.         Otherwise, the method simply returns.
+1669. 
+1670.         If the server requires multi-step authentication (which is very rare),
+1671.         this method will return a list of auth types permissible for the next
+1672.         step.  Otherwise, in the normal case, an empty list is returned.
+1673. 
+1674.         :param str username: the username to authenticate as
+1675.         :param .PKey key: the private key to authenticate with
+1676.         :param .threading.Event event:
+1677.             an event to trigger when the authentication attempt is complete
+1678.             (whether it was successful or not)
+1679.         :return:
+1680.             list of auth types permissible for the next stage of
+1681.             authentication (normally empty)
+1682. 
+1683.         :raises:
+1684.             `.BadAuthenticationType` -- if public-key authentication isn't
+1685.             allowed by the server for this user (and no event was passed in)
+1686.         :raises:
+1687.             `.AuthenticationException` -- if the authentication failed (and no
+1688.             event was passed in)
+1689.         :raises: `.SSHException` -- if there was a network error
+1690.         """
+1691.         if (not self.active) or (not self.initial_kex_done):
+1692.             # we should never try to authenticate unless we're on a secure link
+1693.             raise SSHException("No existing session")
+1694.         if event is None:
+1695.             my_event = threading.Event()
+1696.         else:
+1697.             my_event = event
+1698.         self.auth_handler = AuthHandler(self)
+1699.         self.auth_handler.auth_publickey(username, key, my_event)
+1700.         if event is not None:
+1701.             # caller wants to wait for event themselves
+1702.             return []
+1703.         return self.auth_handler.wait_for_response(my_event)
+1704. 
+1705.     def auth_interactive(self, username, handler, submethods=""):
+1706.         """
+1707.         Authenticate to the server interactively.  A handler is used to answer
+1708.         arbitrary questions from the server.  On many servers, this is just a
+1709.         dumb wrapper around PAM.
+1710.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 10s</sub>
+
+### ✅ `bash`
+
+**Check PartialAuthentication class**
+
+$ grep -n "PartialAuthentication" /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ssh_exception.py
+
+```
+75:class PartialAuthentication(AuthenticationException):
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ssh_exception.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/ssh_exception.py (lines 75-100)
+
+<details>
+<summary>26 lines</summary>
+
+```
+75. class PartialAuthentication(AuthenticationException):
+76.     """
+77.     An internal exception thrown in the case of partial authentication.
+78.     """
+79. 
+80.     allowed_types = []
+81. 
+82.     def __init__(self, types):
+83.         AuthenticationException.__init__(self, types)
+84.         self.allowed_types = types
+85. 
+86.     def __str__(self):
+87.         return "Partial authentication; allowed types: {!r}".format(
+88.             self.allowed_types
+89.         )
+90. 
+91. 
+92. # TODO 4.0: stop inheriting from SSHException, move to auth.py
+93. class UnableToAuthenticate(AuthenticationException):
+94.     pass
+95. 
+96. 
+97. class ChannelException(SSHException):
+98.     """
+99.     Exception raised when an attempt to open a new `.Channel` fails.
+100.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### 💬 Copilot
+
+Now I understand both bugs:
+
+1. **proxy.py**: `recv` breaks out of the read loop after any successful read (even partial), instead of only breaking on EOF
+2. **auth_handler.py**: `wait_for_response` raises `PartialAuthentication` instead of returning the allowed auth types list
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py
+
+```
+File /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/proxy.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 2m 31s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py
+
+```
+File /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo/paramiko/auth_handler.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 2m 36s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fixes**
+
+$ docker exec bugbash-765e205e bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs 2>&1" | tail -30
+
+<details>
+<summary>26 lines</summary>
+
+```
+[490.57984352111816]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[490.7100200653076]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[491.788387298584]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[491.9140338897705]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[492.10214614868164]	DEBUG:paramiko.transport:Switch to new keys ...
+[492.262601852417]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[492.45715141296387]	DEBUG:paramiko.transport:Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+[492.59257316589355]	DEBUG:paramiko.transport:Switch to new keys ...
+[492.825984954834]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[493.2746887207031]	DEBUG:paramiko.transport:userauth is OK
+[493.5171604156494]	DEBUG:paramiko.transport:Auth request (type=password) service=ssh-connection, username=paranoid
+[493.61586570739746]	INFO:paramiko.transport:Auth rejected (password).
+[493.82710456848145]	INFO:paramiko.transport:Authentication continues...
+[493.8955307006836]	DEBUG:paramiko.transport:Methods: ['publickey']
+[494.6095943450928]	DEBUG:paramiko.transport:userauth is OK
+[494.97127532958984]	DEBUG:paramiko.transport:Auth request (type=publickey) service=ssh-connection, username=paranoid
+[495.2824115753174]	INFO:paramiko.transport:Auth granted (publickey).
+[495.4943656921387]	INFO:paramiko.transport:Authentication (publickey) successful!
+collected 3 items
+
+AuthHandler 
+
+    multipart auth
+
+ProxyCommand
+
+    recv reads from process stdout returning bytes
+    recv returns buffer on timeout if any read
+
+============================== 3 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 39s</sub>
+
+### 💬 Copilot
+
+All 3 tests pass. Let me output the final patch:
+
+---
+
+<sub>⏱️ 2m 40s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-sonnet-4.6_73hpld_u/repo && git diff
+
+<details>
+<summary>32 lines</summary>
+
+```diff
+diff --git a/paramiko/auth_handler.py b/paramiko/auth_handler.py
+index 597a5ae..bc7f298 100644
+--- a/paramiko/auth_handler.py
++++ b/paramiko/auth_handler.py
+@@ -259,7 +259,7 @@ class AuthHandler:
+             # object, so type(e) won't work. :(
+             # TODO 4.0: lol. just lmao.
+             if issubclass(e.__class__, PartialAuthentication):
+-                raise e
++                return e.allowed_types
+             raise e
+         return []
+ 
+diff --git a/paramiko/proxy.py b/paramiko/proxy.py
+index b1e4813..a841825 100644
+--- a/paramiko/proxy.py
++++ b/paramiko/proxy.py
+@@ -106,11 +106,12 @@ class ProxyCommand(ClosingContextManager):
+ 
+                 r, w, x = select([self.process.stdout], [], [], select_timeout)
+                 if r and r[0] == self.process.stdout:
+-                    buffer += os.read(
++                    data = os.read(
+                         self.process.stdout.fileno(), size - len(buffer)
+                     )
+-                    if len(buffer) > 0:
+-                        break
++                    if not data:
++                        break  # EOF
++                    buffer += data
+             return buffer
+         except socket.timeout:
+             if buffer:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 49s</sub>
+
+### 💬 Copilot
+
+Both bugs fixed:
+
+1. **`proxy.py`**: The `recv` loop was breaking after any successful read (`if len(buffer) \> 0: break`), causing data truncation. Fix: only break on EOF (zero-byte read), otherwise accumulate data until `size` bytes are collected.
+
+2. **`auth_handler.py`**: `wait_for_response` was raising `PartialAuthentication` instead of returning the allowed auth types list. Fix: `return e.allowed_types` so callers can proceed with the next auth step.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

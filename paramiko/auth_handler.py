@@ -259,7 +259,7 @@ class AuthHandler:
             # object, so type(e) won't work. :(
             # TODO 4.0: lol. just lmao.
             if issubclass(e.__class__, PartialAuthentication):
-                raise e
+                return e.allowed_types
             raise e
         return []
 
