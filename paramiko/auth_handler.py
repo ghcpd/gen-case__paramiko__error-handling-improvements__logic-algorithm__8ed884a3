@@ -259,7 +259,7 @@ class AuthHandler:
             # object, so type(e) won't work. :(
             # TODO 4.0: lol. just lmao.
             if issubclass(e.__class__, PartialAuthentication):
-                raise e
+                return e.allowed_types
             raise e
         return []
 
@@ -1012,6 +1012,7 @@ class AuthOnlyHandler(AuthHandler):
         # locking into Transport._send_message now, because lots of other
         # untouched code also uses that method and we might end up
         # double-locking (?) but 4.0 would be a good time to revisit.
+        self.auth_event = threading.Event()
         with self.transport.lock:
             self.transport._send_message(m)
         # We have cut out the higher level event args, but self.auth_event is
@@ -1020,7 +1021,6 @@ class AuthOnlyHandler(AuthHandler):
         # handler, and a few other spots like in gssapi.
         # TODO: interestingly, wait_for_response itself doesn't actually
         # enforce that its event argument and self.auth_event are the same...
-        self.auth_event = threading.Event()
         return self.wait_for_response(self.auth_event)
 
     def auth_none(self, username):
