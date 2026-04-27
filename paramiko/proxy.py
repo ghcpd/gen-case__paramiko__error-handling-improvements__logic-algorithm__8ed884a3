@@ -109,8 +109,6 @@ class ProxyCommand(ClosingContextManager):
                     buffer += os.read(
                         self.process.stdout.fileno(), size - len(buffer)
                     )
-                    if len(buffer) > 0:
-                        break
             return buffer
         except socket.timeout:
             if buffer:

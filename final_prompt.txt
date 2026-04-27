@@ -1,0 +1,62 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: paramiko/paramiko
+- Local repo: /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-opus-4.6_szcrovqn/repo  (read & edit files here)
+- Docker container: bugbash-869f5a16  (test here, repo mounted at /repo)
+
+## Problem Statement
+## SSH connections broken after upgrading paramiko — proxy tunnels and multi-step login both failing
+
+Hi all,
+
+I just upgraded paramiko to the latest version and two things that were working fine before are now completely broken. I'm not sure if they're related but the timing matches up — everything broke at once after the upgrade.
+
+**Problem 1: Data corruption/truncation when using proxy commands**
+
+We use a proxy command setup to tunnel SSH connections through a bastion host. After the upgrade, file transfers are getting silently corrupted and sometimes commands just hang or return garbage. It looks like when reading data through the proxy tunnel, we're getting back incomplete chunks — like it stops reading halfway through and just returns whatever it has so far instead of waiting for the full amount of data we asked for. Small files sometimes work fine but anything that requires multiple read operations to piece together seems to come back truncated.
+
+I'm guessing this might be some kind of buffering or OS-level pipe change? We recently updated our base Docker image so maybe a newer kernel is handling subprocess pipes differently? Or could it be a Python version thing? We moved from 3.10 to 3.11 around the same time.
+
+**Problem 2: Multi-step authentication completely broken**
+
+We have servers that require multiple rounds of authentication (like password + key). This was working perfectly before but now the connection just dies during the authentication handshake. It seems like instead of gracefully continuing through the auth steps, something is throwing an error and killing the connection partway through.
+
+I thought maybe our SSH server config changed, or maybe there's some incompatibility with the newer version of OpenSSH we're running on the server side (8.9). But I tested with the old paramiko version against the same server and it works fine, so it's definitely something on the client side.
+
+**Environment:**
+- Ubuntu 22.04 in Docker
+- Python 3.11.4
+- OpenSSH server 8.9
+- We also use Fabric which wraps paramiko
+
+This is blocking our entire deployment pipeline. Any help would be appreciated. Happy to provide more details or test patches.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-869f5a16 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-opus-4.6_szcrovqn/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-869f5a16 bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-opus-4.6_szcrovqn/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-opus-4.6_szcrovqn/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-869f5a16 bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_claude-opus-4.6_szcrovqn/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
