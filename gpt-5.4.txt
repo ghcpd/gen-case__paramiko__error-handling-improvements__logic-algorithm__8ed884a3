@@ -1,0 +1,3686 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6a430b03-9544-4d48-9565-e725abdb03e5`  
+> - **Started:** 4/27/2026, 10:57:19 AM  
+> - **Duration:** 3m 0s  
+> - **Exported:** 4/27/2026, 11:00:19 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f2c2f34c.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a quick repo snapshot first so I can make the right change in one pass.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f2c2f34c.txt.**
+
+/tmp/prompt_f2c2f34c.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo  (read & edit files here)
+8. - Docker container: bugbash-c98a1b37  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## SSH connections broken after upgrading paramiko — proxy tunnels and multi-step login both failing
+12. 
+13. Hi all,
+14. 
+15. I just upgraded paramiko to the latest version and two things that were working fine before are now completely broken. I'm not sure if they're related but the timing matches up — everything broke at once after the upgrade.
+16. 
+17. **Problem 1: Data corruption/truncation when using proxy commands**
+18. 
+19. We use a proxy command setup to tunnel SSH connections through a bastion host. After the upgrade, file transfers are getting silently corrupted and sometimes commands just hang or return garbage. It looks like when reading data through the proxy tunnel, we're getting back incomplete chunks — like it stops reading halfway through and just returns whatever it has so far instead of waiting for the full amount of data we asked for. Small files sometimes work fine but anything that requires multiple read operations to piece together seems to come back truncated.
+20. 
+21. I'm guessing this might be some kind of buffering or OS-level pipe change? We recently updated our base Docker image so maybe a newer kernel is handling subprocess pipes differently? Or could it be a Python version thing? We moved from 3.10 to 3.11 around the same time.
+22. 
+23. **Problem 2: Multi-step authentication completely broken**
+24. 
+25. We have servers that require multiple rounds of authentication (like password + key). This was working perfectly before but now the connection just dies during the authentication handshake. It seems like instead of gracefully continuing through the auth steps, something is throwing an error and killing the connection partway through.
+26. 
+27. I thought maybe our SSH server config changed, or maybe there's some incompatibility with the newer version of OpenSSH we're running on the server side (8.9). But I tested with the old paramiko version against the same server and it works fine, so it's definitely something on the client side.
+28. 
+29. **Environment:**
+30. - Ubuntu 22.04 in Docker
+31. - Python 3.11.4
+32. - OpenSSH server 8.9
+33. - We also use Fabric which wraps paramiko
+34. 
+35. This is blocking our entire deployment pipeline. Any help would be appreciated. Happy to provide more details or test patches.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-c98a1b37 bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-c98a1b37 bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-c98a1b37 bash -c "cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Show git status and deps image**
+
+$ git --no-pager status --short && printf '\n---\n' && python3 - <<'PY'
+import os
+print(os.environ.get('DEPS_IMAGE',''))
+PY
+
+<details>
+<summary>9 lines</summary>
+
+```
+?? final_prompt.txt
+
+---
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### 💬 Copilot
+
+I’ve got the brief. Next I’m tracing the auth and proxy code paths in the library itself before touching anything.
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**class\s+ProxyCommand|def\s+recv\(|multipart|PartialAuthentication|auth_**
+
+"class\s+ProxyCommand|def\s+recv\(|multipart|PartialAuthentication|auth_" in *.py (paramiko)
+
+<details>
+<summary>6 matches</summary>
+
+```
+Output too large to read at once (55.2 KB). Saved to: /tmp/copilot-tool-output-1777287456495-27rssn.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:234:        auth_timeout=None,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:240:        auth_strategy=None,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:312:        :param float auth_timeout: an optional
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `glob`
+
+****/*.py**
+
+"**/*.py" in paramiko
+
+<details>
+<summary>44 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/file.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_attr.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/pipe.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/pkey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/hostkeys.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/packet.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_handle.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_group16.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/agent.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_si.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/__init__.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/message.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ecdsakey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_gex.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_gss.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/compress.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_ecdh_nist.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/primes.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/server.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ed25519key.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/buffered_pipe.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_server.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/rsakey.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_group14.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_curve25519.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_gss.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/kex_group1.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/channel.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_client.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/config.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/_winapi.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/common.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ber.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/util.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/win_pageant.py
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/win_openssh.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**class\s+ProxyCommand|def\s+recv\(**
+
+"class\s+ProxyCommand|def\s+recv\(" (paramiko/proxy.py)
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py:39:class ProxyCommand(ClosingContextManager):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py:88:    def recv(self, size):
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**PartialAuthentication|multipart|AuthenticationException|BadAuthenticationType|AUTH_PARTIALLY_SUCCESSFUL|allowed_types**
+
+"PartialAuthentication|multipart|AuthenticationException|BadAuthenticationType|AUTH_PARTIALLY_SUCCESSFUL|allowed_types" (paramiko/auth_handler.py, paramiko/transport.py, paramiko/client.py, paramiko/ssh_exception.py)
+
+<details>
+<summary>53 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:30:class AuthenticationException(SSHException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:42:class PasswordRequiredException(AuthenticationException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:50:class BadAuthenticationType(AuthenticationException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:59:    allowed_types = []
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:65:        AuthenticationException.__init__(self, explanation, types)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:67:        self.allowed_types = types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:71:            self.explanation, self.allowed_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:75:class PartialAuthentication(AuthenticationException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:80:    allowed_types = []
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:83:        AuthenticationException.__init__(self, types)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:84:        self.allowed_types = types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:88:            self.allowed_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:93:class UnableToAuthenticate(AuthenticationException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:342:        :raises AuthenticationException:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:346:            and note that this is a subclass of ``AuthenticationException``).
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:678:        allowed_types = set()
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:712:                allowed_types = set(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:715:                two_factor = allowed_types & two_factor_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:730:                        allowed_types = set(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:733:                        two_factor = allowed_types & two_factor_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:750:                    allowed_types = set(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:753:                    two_factor = allowed_types & two_factor_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:789:                    allowed_types = set(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:792:                    two_factor = allowed_types & two_factor_types
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:114:    BadAuthenticationType,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1548:        `.BadAuthenticationType` exception raised.
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1556:            `.BadAuthenticationType` -- if "none" authentication isn't allowed
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1611:            `.BadAuthenticationType` -- if password authentication isn't
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1614:            `.AuthenticationException` -- if the authentication failed (and no
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1633:        except BadAuthenticationType as e:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1636:            if not fallback or ("keyboard-interactive" not in e.allowed_types):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1684:            `.BadAuthenticationType` -- if public-key authentication isn't
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1687:            `.AuthenticationException` -- if the authentication failed (and no
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1741:        :raises: `.BadAuthenticationType` -- if public-key authentication isn't
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1743:        :raises: `.AuthenticationException` -- if the authentication failed
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1790:        :raises: `.BadAuthenticationType` -- if gssapi-with-mic isn't
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1793:            `.AuthenticationException` -- if the authentication failed (and no
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1815:        :raises: `.BadAuthenticationType` --
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1818:        :raises: `.AuthenticationException` --
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3388:        except BadAuthenticationType as e:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3391:            if not fallback or ("keyboard-interactive" not in e.allowed_types):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:40:    AUTH_PARTIALLY_SUCCESSFUL,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:69:    AuthenticationException,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:70:    BadAuthenticationType,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:71:    PartialAuthentication,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:245:                    e = AuthenticationException(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:252:                raise AuthenticationException("Authentication timeout.")
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:257:                e = AuthenticationException("Authentication failed.")
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:261:            if issubclass(e.__class__, PartialAuthentication):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:368:                raise AuthenticationException(err.format(key_type))
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:525:            if result == AUTH_PARTIALLY_SUCCESSFUL:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:744:            self.transport.saved_exception = PartialAuthentication(authlist)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:753:            self.transport.saved_exception = BadAuthenticationType(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py (lines 1-240)
+
+<details>
+<summary>137 lines</summary>
+
+```
+1. # Copyright (C) 2012  Yipit, Inc <coders@yipit.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. 
+20. import os
+21. import shlex
+22. import signal
+23. from select import select
+24. import socket
+25. import time
+26. 
+27. # Try-and-ignore import so platforms w/o subprocess (eg Google App Engine) can
+28. # still import paramiko.
+29. subprocess, subprocess_import_error = None, None
+30. try:
+31.     import subprocess
+32. except ImportError as e:
+33.     subprocess_import_error = e
+34. 
+35. from paramiko.ssh_exception import ProxyCommandFailure
+36. from paramiko.util import ClosingContextManager
+37. 
+38. 
+39. class ProxyCommand(ClosingContextManager):
+40.     """
+41.     Wraps a subprocess running ProxyCommand-driven programs.
+42. 
+43.     This class implements a the socket-like interface needed by the
+44.     `.Transport` and `.Packetizer` classes. Using this class instead of a
+45.     regular socket makes it possible to talk with a Popen'd command that will
+46.     proxy traffic between the client and a server hosted in another machine.
+47. 
+48.     Instances of this class may be used as context managers.
+49.     """
+50. 
+51.     def __init__(self, command_line):
+52.         """
+53.         Create a new CommandProxy instance. The instance created by this
+54.         class can be passed as an argument to the `.Transport` class.
+55. 
+56.         :param str command_line:
+57.             the command that should be executed and used as the proxy.
+58.         """
+59.         if subprocess is None:
+60.             raise subprocess_import_error
+61.         self.cmd = shlex.split(command_line)
+62.         self.process = subprocess.Popen(
+63.             self.cmd,
+64.             stdin=subprocess.PIPE,
+65.             stdout=subprocess.PIPE,
+66.             stderr=subprocess.PIPE,
+67.             bufsize=0,
+68.         )
+69.         self.timeout = None
+70. 
+71.     def send(self, content):
+72.         """
+73.         Write the content received from the SSH client to the standard
+74.         input of the forked command.
+75. 
+76.         :param str content: string to be sent to the forked command
+77.         """
+78.         try:
+79.             self.process.stdin.write(content)
+80.         except IOError as e:
+81.             # There was a problem with the child process. It probably
+82.             # died and we can't proceed. The best option here is to
+83.             # raise an exception informing the user that the informed
+84.             # ProxyCommand is not working.
+85.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+86.         return len(content)
+87. 
+88.     def recv(self, size):
+89.         """
+90.         Read from the standard output of the forked program.
+91. 
+92.         :param int size: how many chars should be read
+93. 
+94.         :return: the string of bytes read, which may be shorter than requested
+95.         """
+96.         try:
+97.             buffer = b""
+98.             start = time.time()
+99.             while len(buffer) < size:
+100.                 select_timeout = None
+101.                 if self.timeout is not None:
+102.                     elapsed = time.time() - start
+103.                     if elapsed >= self.timeout:
+104.                         raise socket.timeout()
+105.                     select_timeout = self.timeout - elapsed
+106. 
+107.                 r, w, x = select([self.process.stdout], [], [], select_timeout)
+108.                 if r and r[0] == self.process.stdout:
+109.                     buffer += os.read(
+110.                         self.process.stdout.fileno(), size - len(buffer)
+111.                     )
+112.                     if len(buffer) > 0:
+113.                         break
+114.             return buffer
+115.         except socket.timeout:
+116.             if buffer:
+117.                 # Don't raise socket.timeout, return partial result instead
+118.                 return buffer
+119.             raise  # socket.timeout is a subclass of IOError
+120.         except IOError as e:
+121.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+122. 
+123.     def close(self):
+124.         os.kill(self.process.pid, signal.SIGTERM)
+125. 
+126.     @property
+127.     def closed(self):
+128.         return self.process.returncode is not None
+129. 
+130.     @property
+131.     def _closed(self):
+132.         # Concession to Python 3 socket-like API
+133.         return self.closed
+134. 
+135.     def settimeout(self, timeout):
+136.         self.timeout = timeout
+137.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py (lines 1-420)
+
+<details>
+<summary>420 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. `.AuthHandler`
+21. """
+22. 
+23. import weakref
+24. import threading
+25. import time
+26. import re
+27. 
+28. from paramiko.common import (
+29.     cMSG_SERVICE_REQUEST,
+30.     cMSG_DISCONNECT,
+31.     DISCONNECT_SERVICE_NOT_AVAILABLE,
+32.     DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE,
+33.     cMSG_USERAUTH_REQUEST,
+34.     cMSG_SERVICE_ACCEPT,
+35.     DEBUG,
+36.     AUTH_SUCCESSFUL,
+37.     INFO,
+38.     cMSG_USERAUTH_SUCCESS,
+39.     cMSG_USERAUTH_FAILURE,
+40.     AUTH_PARTIALLY_SUCCESSFUL,
+41.     cMSG_USERAUTH_INFO_REQUEST,
+42.     WARNING,
+43.     AUTH_FAILED,
+44.     cMSG_USERAUTH_PK_OK,
+45.     cMSG_USERAUTH_INFO_RESPONSE,
+46.     MSG_SERVICE_REQUEST,
+47.     MSG_SERVICE_ACCEPT,
+48.     MSG_USERAUTH_REQUEST,
+49.     MSG_USERAUTH_SUCCESS,
+50.     MSG_USERAUTH_FAILURE,
+51.     MSG_USERAUTH_BANNER,
+52.     MSG_USERAUTH_INFO_REQUEST,
+53.     MSG_USERAUTH_INFO_RESPONSE,
+54.     cMSG_USERAUTH_GSSAPI_RESPONSE,
+55.     cMSG_USERAUTH_GSSAPI_TOKEN,
+56.     cMSG_USERAUTH_GSSAPI_MIC,
+57.     MSG_USERAUTH_GSSAPI_RESPONSE,
+58.     MSG_USERAUTH_GSSAPI_TOKEN,
+59.     MSG_USERAUTH_GSSAPI_ERROR,
+60.     MSG_USERAUTH_GSSAPI_ERRTOK,
+61.     MSG_USERAUTH_GSSAPI_MIC,
+62.     MSG_NAMES,
+63.     cMSG_USERAUTH_BANNER,
+64. )
+65. from paramiko.message import Message
+66. from paramiko.util import b, u
+67. from paramiko.ssh_exception import (
+68.     SSHException,
+69.     AuthenticationException,
+70.     BadAuthenticationType,
+71.     PartialAuthentication,
+72. )
+73. from paramiko.server import InteractiveQuery
+74. from paramiko.ssh_gss import GSSAuth, GSS_EXCEPTIONS
+75. 
+76. 
+77. class AuthHandler:
+78.     """
+79.     Internal class to handle the mechanics of authentication.
+80.     """
+81. 
+82.     def __init__(self, transport):
+83.         self.transport = weakref.proxy(transport)
+84.         self.username = None
+85.         self.authenticated = False
+86.         self.auth_event = None
+87.         self.auth_method = ""
+88.         self.banner = None
+89.         self.password = None
+90.         self.private_key = None
+91.         self.interactive_handler = None
+92.         self.submethods = None
+93.         # for server mode:
+94.         self.auth_username = None
+95.         self.auth_fail_count = 0
+96.         # for GSSAPI
+97.         self.gss_host = None
+98.         self.gss_deleg_creds = True
+99. 
+100.     def _log(self, *args):
+101.         return self.transport._log(*args)
+102. 
+103.     def is_authenticated(self):
+104.         return self.authenticated
+105. 
+106.     def get_username(self):
+107.         if self.transport.server_mode:
+108.             return self.auth_username
+109.         else:
+110.             return self.username
+111. 
+112.     def auth_none(self, username, event):
+113.         self.transport.lock.acquire()
+114.         try:
+115.             self.auth_event = event
+116.             self.auth_method = "none"
+117.             self.username = username
+118.             self._request_auth()
+119.         finally:
+120.             self.transport.lock.release()
+121. 
+122.     def auth_publickey(self, username, key, event):
+123.         self.transport.lock.acquire()
+124.         try:
+125.             self.auth_event = event
+126.             self.auth_method = "publickey"
+127.             self.username = username
+128.             self.private_key = key
+129.             self._request_auth()
+130.         finally:
+131.             self.transport.lock.release()
+132. 
+133.     def auth_password(self, username, password, event):
+134.         self.transport.lock.acquire()
+135.         try:
+136.             self.auth_event = event
+137.             self.auth_method = "password"
+138.             self.username = username
+139.             self.password = password
+140.             self._request_auth()
+141.         finally:
+142.             self.transport.lock.release()
+143. 
+144.     def auth_interactive(self, username, handler, event, submethods=""):
+145.         """
+146.         response_list = handler(title, instructions, prompt_list)
+147.         """
+148.         self.transport.lock.acquire()
+149.         try:
+150.             self.auth_event = event
+151.             self.auth_method = "keyboard-interactive"
+152.             self.username = username
+153.             self.interactive_handler = handler
+154.             self.submethods = submethods
+155.             self._request_auth()
+156.         finally:
+157.             self.transport.lock.release()
+158. 
+159.     def auth_gssapi_with_mic(self, username, gss_host, gss_deleg_creds, event):
+160.         self.transport.lock.acquire()
+161.         try:
+162.             self.auth_event = event
+163.             self.auth_method = "gssapi-with-mic"
+164.             self.username = username
+165.             self.gss_host = gss_host
+166.             self.gss_deleg_creds = gss_deleg_creds
+167.             self._request_auth()
+168.         finally:
+169.             self.transport.lock.release()
+170. 
+171.     def auth_gssapi_keyex(self, username, event):
+172.         self.transport.lock.acquire()
+173.         try:
+174.             self.auth_event = event
+175.             self.auth_method = "gssapi-keyex"
+176.             self.username = username
+177.             self._request_auth()
+178.         finally:
+179.             self.transport.lock.release()
+180. 
+181.     def abort(self):
+182.         if self.auth_event is not None:
+183.             self.auth_event.set()
+184. 
+185.     # ...internals...
+186. 
+187.     def _request_auth(self):
+188.         m = Message()
+189.         m.add_byte(cMSG_SERVICE_REQUEST)
+190.         m.add_string("ssh-userauth")
+191.         self.transport._send_message(m)
+192. 
+193.     def _disconnect_service_not_available(self):
+194.         m = Message()
+195.         m.add_byte(cMSG_DISCONNECT)
+196.         m.add_int(DISCONNECT_SERVICE_NOT_AVAILABLE)
+197.         m.add_string("Service not available")
+198.         m.add_string("en")
+199.         self.transport._send_message(m)
+200.         self.transport.close()
+201. 
+202.     def _disconnect_no_more_auth(self):
+203.         m = Message()
+204.         m.add_byte(cMSG_DISCONNECT)
+205.         m.add_int(DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE)
+206.         m.add_string("No more auth methods available")
+207.         m.add_string("en")
+208.         self.transport._send_message(m)
+209.         self.transport.close()
+210. 
+211.     def _get_key_type_and_bits(self, key):
+212.         """
+213.         Given any key, return its type/algorithm & bits-to-sign.
+214. 
+215.         Intended for input to or verification of, key signatures.
+216.         """
+217.         # Use certificate contents, if available, plain pubkey otherwise
+218.         if key.public_blob:
+219.             return key.public_blob.key_type, key.public_blob.key_blob
+220.         else:
+221.             return key.get_name(), key
+222. 
+223.     def _get_session_blob(self, key, service, username, algorithm):
+224.         m = Message()
+225.         m.add_string(self.transport.session_id)
+226.         m.add_byte(cMSG_USERAUTH_REQUEST)
+227.         m.add_string(username)
+228.         m.add_string(service)
+229.         m.add_string("publickey")
+230.         m.add_boolean(True)
+231.         _, bits = self._get_key_type_and_bits(key)
+232.         m.add_string(algorithm)
+233.         m.add_string(bits)
+234.         return m.asbytes()
+235. 
+236.     def wait_for_response(self, event):
+237.         max_ts = None
+238.         if self.transport.auth_timeout is not None:
+239.             max_ts = time.time() + self.transport.auth_timeout
+240.         while True:
+241.             event.wait(0.1)
+242.             if not self.transport.is_active():
+243.                 e = self.transport.get_exception()
+244.                 if (e is None) or issubclass(e.__class__, EOFError):
+245.                     e = AuthenticationException(
+246.                         "Authentication failed: transport shut down or saw EOF"
+247.                     )
+248.                 raise e
+249.             if event.is_set():
+250.                 break
+251.             if max_ts is not None and max_ts <= time.time():
+252.                 raise AuthenticationException("Authentication timeout.")
+253. 
+254.         if not self.is_authenticated():
+255.             e = self.transport.get_exception()
+256.             if e is None:
+257.                 e = AuthenticationException("Authentication failed.")
+258.             # this is horrible.  Python Exception isn't yet descended from
+259.             # object, so type(e) won't work. :(
+260.             # TODO 4.0: lol. just lmao.
+261.             if issubclass(e.__class__, PartialAuthentication):
+262.                 raise e
+263.             raise e
+264.         return []
+265. 
+266.     def _parse_service_request(self, m):
+267.         service = m.get_text()
+268.         if self.transport.server_mode and (service == "ssh-userauth"):
+269.             # accepted
+270.             m = Message()
+271.             m.add_byte(cMSG_SERVICE_ACCEPT)
+272.             m.add_string(service)
+273.             self.transport._send_message(m)
+274.             banner, language = self.transport.server_object.get_banner()
+275.             if banner:
+276.                 m = Message()
+277.                 m.add_byte(cMSG_USERAUTH_BANNER)
+278.                 m.add_string(banner)
+279.                 m.add_string(language)
+280.                 self.transport._send_message(m)
+281.             return
+282.         # dunno this one
+283.         self._disconnect_service_not_available()
+284. 
+285.     def _generate_key_from_request(self, algorithm, keyblob):
+286.         # For use in server mode.
+287.         options = self.transport.preferred_pubkeys
+288.         if algorithm.replace("-cert-v01@openssh.com", "") not in options:
+289.             err = (
+290.                 "Auth rejected: pubkey algorithm '{}' unsupported or disabled"
+291.             )
+292.             self._log(INFO, err.format(algorithm))
+293.             return None
+294.         return self.transport._key_info[algorithm](Message(keyblob))
+295. 
+296.     def _choose_fallback_pubkey_algorithm(self, key_type, my_algos):
+297.         # Fallback: first one in our (possibly tweaked by caller) list
+298.         pubkey_algo = my_algos[0]
+299.         msg = "Server did not send a server-sig-algs list; defaulting to our first preferred algo ({!r})"  # noqa
+300.         self._log(DEBUG, msg.format(pubkey_algo))
+301.         self._log(
+302.             DEBUG,
+303.             "NOTE: you may use the 'disabled_algorithms' SSHClient/Transport init kwarg to disable that or other algorithms if your server does not support them!",  # noqa
+304.         )
+305.         return pubkey_algo
+306. 
+307.     def _finalize_pubkey_algorithm(self, key_type):
+308.         # Short-circuit for non-RSA keys
+309.         if "rsa" not in key_type:
+310.             return key_type
+311.         self._log(
+312.             DEBUG,
+313.             "Finalizing pubkey algorithm for key of type {!r}".format(
+314.                 key_type
+315.             ),
+316.         )
+317.         # NOTE re #2017: When the key is an RSA cert and the remote server is
+318.         # OpenSSH 7.7 or earlier, always use ssh-rsa-cert-v01@openssh.com.
+319.         # Those versions of the server won't support rsa-sha2 family sig algos
+320.         # for certs specifically, and in tandem with various server bugs
+321.         # regarding server-sig-algs, it's impossible to fit this into the rest
+322.         # of the logic here.
+323.         if key_type.endswith("-cert-v01@openssh.com") and re.search(
+324.             r"-OpenSSH_(?:[1-6]|7\.[0-7])", self.transport.remote_version
+325.         ):
+326.             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
+327.             self.transport._agreed_pubkey_algorithm = pubkey_algo
+328.             self._log(DEBUG, "OpenSSH<7.8 + RSA cert = forcing ssh-rsa!")
+329.             self._log(
+330.                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)
+331.             )
+332.             return pubkey_algo
+333.         # Normal attempts to handshake follow from here.
+334.         # Only consider RSA algos from our list, lest we agree on another!
+335.         my_algos = [x for x in self.transport.preferred_pubkeys if "rsa" in x]
+336.         self._log(DEBUG, "Our pubkey algorithm list: {}".format(my_algos))
+337.         # Short-circuit negatively if user disabled all RSA algos (heh)
+338.         if not my_algos:
+339.             raise SSHException(
+340.                 "An RSA key was specified, but no RSA pubkey algorithms are configured!"  # noqa
+341.             )
+342.         # Check for server-sig-algs if supported & sent
+343.         server_algo_str = u(
+344.             self.transport.server_extensions.get("server-sig-algs", b(""))
+345.         )
+346.         pubkey_algo = None
+347.         # Prefer to match against server-sig-algs
+348.         if server_algo_str:
+349.             server_algos = server_algo_str.split(",")
+350.             self._log(
+351.                 DEBUG, "Server-side algorithm list: {}".format(server_algos)
+352.             )
+353.             # Only use algos from our list that the server likes, in our own
+354.             # preference order. (NOTE: purposefully using same style as in
+355.             # Transport...expect to refactor later)
+356.             agreement = list(filter(server_algos.__contains__, my_algos))
+357.             if agreement:
+358.                 pubkey_algo = agreement[0]
+359.                 self._log(
+360.                     DEBUG,
+361.                     "Agreed upon {!r} pubkey algorithm".format(pubkey_algo),
+362.                 )
+363.             else:
+364.                 self._log(DEBUG, "No common pubkey algorithms exist! Dying.")
+365.                 # TODO: MAY want to use IncompatiblePeer again here but that's
+366.                 # technically for initial key exchange, not pubkey auth.
+367.                 err = "Unable to agree on a pubkey algorithm for signing a {!r} key!"  # noqa
+368.                 raise AuthenticationException(err.format(key_type))
+369.         # Fallback to something based purely on the key & our configuration
+370.         else:
+371.             pubkey_algo = self._choose_fallback_pubkey_algorithm(
+372.                 key_type, my_algos
+373.             )
+374.         if key_type.endswith("-cert-v01@openssh.com"):
+375.             pubkey_algo += "-cert-v01@openssh.com"
+376.         self.transport._agreed_pubkey_algorithm = pubkey_algo
+377.         return pubkey_algo
+378. 
+379.     def _parse_service_accept(self, m):
+380.         service = m.get_text()
+381.         if service == "ssh-userauth":
+382.             self._log(DEBUG, "userauth is OK")
+383.             m = Message()
+384.             m.add_byte(cMSG_USERAUTH_REQUEST)
+385.             m.add_string(self.username)
+386.             m.add_string("ssh-connection")
+387.             m.add_string(self.auth_method)
+388.             if self.auth_method == "password":
+389.                 m.add_boolean(False)
+390.                 password = b(self.password)
+391.                 m.add_string(password)
+392.             elif self.auth_method == "publickey":
+393.                 m.add_boolean(True)
+394.                 key_type, bits = self._get_key_type_and_bits(self.private_key)
+395.                 algorithm = self._finalize_pubkey_algorithm(key_type)
+396.                 m.add_string(algorithm)
+397.                 m.add_string(bits)
+398.                 blob = self._get_session_blob(
+399.                     self.private_key,
+400.                     "ssh-connection",
+401.                     self.username,
+402.                     algorithm,
+403.                 )
+404.                 sig = self.private_key.sign_ssh_data(blob, algorithm)
+405.                 m.add_string(sig)
+406.             elif self.auth_method == "keyboard-interactive":
+407.                 m.add_string("")
+408.                 m.add_string(self.submethods)
+409.             elif self.auth_method == "gssapi-with-mic":
+410.                 sshgss = GSSAuth(self.auth_method, self.gss_deleg_creds)
+411.                 m.add_bytes(sshgss.ssh_gss_oids())
+412.                 # send the supported GSSAPI OIDs to the server
+413.                 self.transport._send_message(m)
+414.                 ptype, m = self.transport.packetizer.read_message()
+415.                 if ptype == MSG_USERAUTH_BANNER:
+416.                     self._parse_userauth_banner(m)
+417.                     ptype, m = self.transport.packetizer.read_message()
+418.                 if ptype == MSG_USERAUTH_GSSAPI_RESPONSE:
+419.                     # Read the mechanism selected by the server. We send just
+420.                     # the Kerberos V5 OID, so the server can only respond with
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. import socket
+20. 
+21. 
+22. class SSHException(Exception):
+23.     """
+24.     Exception raised by failures in SSH2 protocol negotiation or logic errors.
+25.     """
+26. 
+27.     pass
+28. 
+29. 
+30. class AuthenticationException(SSHException):
+31.     """
+32.     Exception raised when authentication failed for some reason.  It may be
+33.     possible to retry with different credentials.  (Other classes specify more
+34.     specific reasons.)
+35. 
+36.     .. versionadded:: 1.6
+37.     """
+38. 
+39.     pass
+40. 
+41. 
+42. class PasswordRequiredException(AuthenticationException):
+43.     """
+44.     Exception raised when a password is needed to unlock a private key file.
+45.     """
+46. 
+47.     pass
+48. 
+49. 
+50. class BadAuthenticationType(AuthenticationException):
+51.     """
+52.     Exception raised when an authentication type (like password) is used, but
+53.     the server isn't allowing that type.  (It may only allow public-key, for
+54.     example.)
+55. 
+56.     .. versionadded:: 1.1
+57.     """
+58. 
+59.     allowed_types = []
+60. 
+61.     # TODO 4.0: remove explanation kwarg
+62.     def __init__(self, explanation, types):
+63.         # TODO 4.0: remove this supercall unless it's actually required for
+64.         # pickling (after fixing pickling)
+65.         AuthenticationException.__init__(self, explanation, types)
+66.         self.explanation = explanation
+67.         self.allowed_types = types
+68. 
+69.     def __str__(self):
+70.         return "{}; allowed types: {!r}".format(
+71.             self.explanation, self.allowed_types
+72.         )
+73. 
+74. 
+75. class PartialAuthentication(AuthenticationException):
+76.     """
+77.     An internal exception thrown in the case of partial authentication.
+78.     """
+79. 
+80.     allowed_types = []
+81. 
+82.     def __init__(self, types):
+83.         AuthenticationException.__init__(self, types)
+84.         self.allowed_types = types
+85. 
+86.     def __str__(self):
+87.         return "Partial authentication; allowed types: {!r}".format(
+88.             self.allowed_types
+89.         )
+90. 
+91. 
+92. # TODO 4.0: stop inheriting from SSHException, move to auth.py
+93. class UnableToAuthenticate(AuthenticationException):
+94.     pass
+95. 
+96. 
+97. class ChannelException(SSHException):
+98.     """
+99.     Exception raised when an attempt to open a new `.Channel` fails.
+100. 
+101.     :param int code: the error code returned by the server
+102. 
+103.     .. versionadded:: 1.6
+104.     """
+105. 
+106.     def __init__(self, code, text):
+107.         SSHException.__init__(self, code, text)
+108.         self.code = code
+109.         self.text = text
+110. 
+111.     def __str__(self):
+112.         return "ChannelException({!r}, {!r})".format(self.code, self.text)
+113. 
+114. 
+115. class BadHostKeyException(SSHException):
+116.     """
+117.     The host key given by the SSH server did not match what we were expecting.
+118. 
+119.     :param str hostname: the hostname of the SSH server
+120.     :param PKey got_key: the host key presented by the server
+121.     :param PKey expected_key: the host key expected
+122. 
+123.     .. versionadded:: 1.6
+124.     """
+125. 
+126.     def __init__(self, hostname, got_key, expected_key):
+127.         SSHException.__init__(self, hostname, got_key, expected_key)
+128.         self.hostname = hostname
+129.         self.key = got_key
+130.         self.expected_key = expected_key
+131. 
+132.     def __str__(self):
+133.         msg = "Host key for server '{}' does not match: got '{}', expected '{}'"  # noqa
+134.         return msg.format(
+135.             self.hostname,
+136.             self.key.get_base64(),
+137.             self.expected_key.get_base64(),
+138.         )
+139. 
+140. 
+141. class IncompatiblePeer(SSHException):
+142.     """
+143.     A disagreement arose regarding an algorithm required for key exchange.
+144. 
+145.     .. versionadded:: 2.9
+146.     """
+147. 
+148.     # TODO 4.0: consider making this annotate w/ 1..N 'missing' algorithms,
+149.     # either just the first one that would halt kex, or even updating the
+150.     # Transport logic so we record /all/ that /could/ halt kex.
+151.     # TODO: update docstrings where this may end up raised so they are more
+152.     # specific.
+153.     pass
+154. 
+155. 
+156. class ProxyCommandFailure(SSHException):
+157.     """
+158.     The "ProxyCommand" found in the .ssh/config file returned an error.
+159. 
+160.     :param str command: The command line that is generating this exception.
+161.     :param str error: The error captured from the proxy command output.
+162.     """
+163. 
+164.     def __init__(self, command, error):
+165.         SSHException.__init__(self, command, error)
+166.         self.command = command
+167.         self.error = error
+168. 
+169.     def __str__(self):
+170.         return 'ProxyCommand("{}") returned nonzero exit status: {}'.format(
+171.             self.command, self.error
+172.         )
+173. 
+174. 
+175. class NoValidConnectionsError(socket.error):
+176.     """
+177.     Multiple connection attempts were made and no families succeeded.
+178. 
+179.     This exception class wraps multiple "real" underlying connection errors,
+180.     all of which represent failed connection attempts. Because these errors are
+181.     not guaranteed to all be of the same error type (i.e. different errno,
+182.     `socket.error` subclass, message, etc) we expose a single unified error
+183.     message and a ``None`` errno so that instances of this class match most
+184.     normal handling of `socket.error` objects.
+185. 
+186.     To see the wrapped exception objects, access the ``errors`` attribute.
+187.     ``errors`` is a dict whose keys are address tuples (e.g. ``('127.0.0.1',
+188.     22)``) and whose values are the exception encountered trying to connect to
+189.     that address.
+190. 
+191.     It is implied/assumed that all the errors given to a single instance of
+192.     this class are from connecting to the same hostname + port (and thus that
+193.     the differences are in the resolution of the hostname - e.g. IPv4 vs v6).
+194. 
+195.     .. versionadded:: 1.16
+196.     """
+197. 
+198.     def __init__(self, errors):
+199.         """
+200.         :param dict errors:
+201.             The errors dict to store, as described by class docstring.
+202.         """
+203.         addrs = sorted(errors.keys())
+204.         body = ", ".join([x[0] for x in addrs[:-1]])
+205.         tail = addrs[-1][0]
+206.         if body:
+207.             msg = "Unable to connect to port {0} on {1} or {2}"
+208.         else:
+209.             msg = "Unable to connect to port {0} on {2}"
+210.         super().__init__(
+211.             None, msg.format(addrs[0][1], body, tail)  # stand-in for errno
+212.         )
+213.         self.errors = errors
+214. 
+215.     def __reduce__(self):
+216.         return (self.__class__, (self.errors,))
+217. 
+218. 
+219. class CouldNotCanonicalize(SSHException):
+220.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+I found one likely proxy regression immediately in `ProxyCommand.recv`, and I’m checking the auth failure path where partial auth is surfaced back to callers.
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py (lines 500-780)
+
+<details>
+<summary>281 lines</summary>
+
+```
+500.             elif self.auth_method == "none":
+501.                 pass
+502.             else:
+503.                 raise SSHException(
+504.                     'Unknown auth method "{}"'.format(self.auth_method)
+505.                 )
+506.             self.transport._send_message(m)
+507.         else:
+508.             self._log(
+509.                 DEBUG, 'Service request "{}" accepted (?)'.format(service)
+510.             )
+511. 
+512.     def _send_auth_result(self, username, method, result):
+513.         # okay, send result
+514.         m = Message()
+515.         if result == AUTH_SUCCESSFUL:
+516.             self._log(INFO, "Auth granted ({}).".format(method))
+517.             m.add_byte(cMSG_USERAUTH_SUCCESS)
+518.             self.authenticated = True
+519.         else:
+520.             self._log(INFO, "Auth rejected ({}).".format(method))
+521.             m.add_byte(cMSG_USERAUTH_FAILURE)
+522.             m.add_string(
+523.                 self.transport.server_object.get_allowed_auths(username)
+524.             )
+525.             if result == AUTH_PARTIALLY_SUCCESSFUL:
+526.                 m.add_boolean(True)
+527.             else:
+528.                 m.add_boolean(False)
+529.                 self.auth_fail_count += 1
+530.         self.transport._send_message(m)
+531.         if self.auth_fail_count >= 10:
+532.             self._disconnect_no_more_auth()
+533.         if result == AUTH_SUCCESSFUL:
+534.             self.transport._auth_trigger()
+535. 
+536.     def _interactive_query(self, q):
+537.         # make interactive query instead of response
+538.         m = Message()
+539.         m.add_byte(cMSG_USERAUTH_INFO_REQUEST)
+540.         m.add_string(q.name)
+541.         m.add_string(q.instructions)
+542.         m.add_string(bytes())
+543.         m.add_int(len(q.prompts))
+544.         for p in q.prompts:
+545.             m.add_string(p[0])
+546.             m.add_boolean(p[1])
+547.         self.transport._send_message(m)
+548. 
+549.     def _parse_userauth_request(self, m):
+550.         if not self.transport.server_mode:
+551.             # er, uh... what?
+552.             m = Message()
+553.             m.add_byte(cMSG_USERAUTH_FAILURE)
+554.             m.add_string("none")
+555.             m.add_boolean(False)
+556.             self.transport._send_message(m)
+557.             return
+558.         if self.authenticated:
+559.             # ignore
+560.             return
+561.         username = m.get_text()
+562.         service = m.get_text()
+563.         method = m.get_text()
+564.         self._log(
+565.             DEBUG,
+566.             "Auth request (type={}) service={}, username={}".format(
+567.                 method, service, username
+568.             ),
+569.         )
+570.         if service != "ssh-connection":
+571.             self._disconnect_service_not_available()
+572.             return
+573.         if (self.auth_username is not None) and (
+574.             self.auth_username != username
+575.         ):
+576.             self._log(
+577.                 WARNING,
+578.                 "Auth rejected because the client attempted to change username in mid-flight",  # noqa
+579.             )
+580.             self._disconnect_no_more_auth()
+581.             return
+582.         self.auth_username = username
+583.         # check if GSS-API authentication is enabled
+584.         gss_auth = self.transport.server_object.enable_auth_gssapi()
+585. 
+586.         if method == "none":
+587.             result = self.transport.server_object.check_auth_none(username)
+588.         elif method == "password":
+589.             changereq = m.get_boolean()
+590.             password = m.get_binary()
+591.             try:
+592.                 password = password.decode("UTF-8")
+593.             except UnicodeError:
+594.                 # some clients/servers expect non-utf-8 passwords!
+595.                 # in this case, just return the raw byte string.
+596.                 pass
+597.             if changereq:
+598.                 # always treated as failure, since we don't support changing
+599.                 # passwords, but collect the list of valid auth types from
+600.                 # the callback anyway
+601.                 self._log(DEBUG, "Auth request to change passwords (rejected)")
+602.                 newpassword = m.get_binary()
+603.                 try:
+604.                     newpassword = newpassword.decode("UTF-8", "replace")
+605.                 except UnicodeError:
+606.                     pass
+607.                 result = AUTH_FAILED
+608.             else:
+609.                 result = self.transport.server_object.check_auth_password(
+610.                     username, password
+611.                 )
+612.         elif method == "publickey":
+613.             sig_attached = m.get_boolean()
+614.             # NOTE: server never wants to guess a client's algo, they're
+615.             # telling us directly. No need for _finalize_pubkey_algorithm
+616.             # anywhere in this flow.
+617.             algorithm = m.get_text()
+618.             keyblob = m.get_binary()
+619.             try:
+620.                 key = self._generate_key_from_request(algorithm, keyblob)
+621.             except SSHException as e:
+622.                 self._log(INFO, "Auth rejected: public key: {}".format(str(e)))
+623.                 key = None
+624.             except Exception as e:
+625.                 msg = "Auth rejected: unsupported or mangled public key ({}: {})"  # noqa
+626.                 self._log(INFO, msg.format(e.__class__.__name__, e))
+627.                 key = None
+628.             if key is None:
+629.                 self._disconnect_no_more_auth()
+630.                 return
+631.             # first check if this key is okay... if not, we can skip the verify
+632.             result = self.transport.server_object.check_auth_publickey(
+633.                 username, key
+634.             )
+635.             if result != AUTH_FAILED:
+636.                 # key is okay, verify it
+637.                 if not sig_attached:
+638.                     # client wants to know if this key is acceptable, before it
+639.                     # signs anything...  send special "ok" message
+640.                     m = Message()
+641.                     m.add_byte(cMSG_USERAUTH_PK_OK)
+642.                     m.add_string(algorithm)
+643.                     m.add_string(keyblob)
+644.                     self.transport._send_message(m)
+645.                     return
+646.                 sig = Message(m.get_binary())
+647.                 blob = self._get_session_blob(
+648.                     key, service, username, algorithm
+649.                 )
+650.                 if not key.verify_ssh_sig(blob, sig):
+651.                     self._log(INFO, "Auth rejected: invalid signature")
+652.                     result = AUTH_FAILED
+653.         elif method == "keyboard-interactive":
+654.             submethods = m.get_string()
+655.             result = self.transport.server_object.check_auth_interactive(
+656.                 username, submethods
+657.             )
+658.             if isinstance(result, InteractiveQuery):
+659.                 # make interactive query instead of response
+660.                 self._interactive_query(result)
+661.                 return
+662.         elif method == "gssapi-with-mic" and gss_auth:
+663.             sshgss = GSSAuth(method)
+664.             # Read the number of OID mechanisms supported by the client.
+665.             # OpenSSH sends just one OID. It's the Kerveros V5 OID and that's
+666.             # the only OID we support.
+667.             mechs = m.get_int()
+668.             # We can't accept more than one OID, so if the SSH client sends
+669.             # more than one, disconnect.
+670.             if mechs > 1:
+671.                 self._log(
+672.                     INFO,
+673.                     "Disconnect: Received more than one GSS-API OID mechanism",
+674.                 )
+675.                 self._disconnect_no_more_auth()
+676.             desired_mech = m.get_string()
+677.             mech_ok = sshgss.ssh_check_mech(desired_mech)
+678.             # if we don't support the mechanism, disconnect.
+679.             if not mech_ok:
+680.                 self._log(
+681.                     INFO,
+682.                     "Disconnect: Received an invalid GSS-API OID mechanism",
+683.                 )
+684.                 self._disconnect_no_more_auth()
+685.             # send the Kerberos V5 GSSAPI OID to the client
+686.             supported_mech = sshgss.ssh_gss_oids("server")
+687.             # RFC 4462 says we are not required to implement GSS-API error
+688.             # messages. See section 3.8 in http://www.ietf.org/rfc/rfc4462.txt
+689.             m = Message()
+690.             m.add_byte(cMSG_USERAUTH_GSSAPI_RESPONSE)
+691.             m.add_bytes(supported_mech)
+692.             self.transport.auth_handler = GssapiWithMicAuthHandler(
+693.                 self, sshgss
+694.             )
+695.             self.transport._expected_packet = (
+696.                 MSG_USERAUTH_GSSAPI_TOKEN,
+697.                 MSG_USERAUTH_REQUEST,
+698.                 MSG_SERVICE_REQUEST,
+699.             )
+700.             self.transport._send_message(m)
+701.             return
+702.         elif method == "gssapi-keyex" and gss_auth:
+703.             mic_token = m.get_string()
+704.             sshgss = self.transport.kexgss_ctxt
+705.             if sshgss is None:
+706.                 # If there is no valid context, we reject the authentication
+707.                 result = AUTH_FAILED
+708.                 self._send_auth_result(username, method, result)
+709.             try:
+710.                 sshgss.ssh_check_mic(
+711.                     mic_token, self.transport.session_id, self.auth_username
+712.                 )
+713.             except Exception:
+714.                 result = AUTH_FAILED
+715.                 self._send_auth_result(username, method, result)
+716.                 raise
+717.             result = AUTH_SUCCESSFUL
+718.             self.transport.server_object.check_auth_gssapi_keyex(
+719.                 username, result
+720.             )
+721.         else:
+722.             result = self.transport.server_object.check_auth_none(username)
+723.         # okay, send result
+724.         self._send_auth_result(username, method, result)
+725. 
+726.     def _parse_userauth_success(self, m):
+727.         self._log(
+728.             INFO, "Authentication ({}) successful!".format(self.auth_method)
+729.         )
+730.         self.authenticated = True
+731.         self.transport._auth_trigger()
+732.         if self.auth_event is not None:
+733.             self.auth_event.set()
+734. 
+735.     def _parse_userauth_failure(self, m):
+736.         authlist = m.get_list()
+737.         # TODO 4.0: we aren't giving callers access to authlist _unless_ it's
+738.         # partial authentication, so eg authtype=none can't work unless we
+739.         # tweak this.
+740.         partial = m.get_boolean()
+741.         if partial:
+742.             self._log(INFO, "Authentication continues...")
+743.             self._log(DEBUG, "Methods: " + str(authlist))
+744.             self.transport.saved_exception = PartialAuthentication(authlist)
+745.         elif self.auth_method not in authlist:
+746.             for msg in (
+747.                 "Authentication type ({}) not permitted.".format(
+748.                     self.auth_method
+749.                 ),
+750.                 "Allowed methods: {}".format(authlist),
+751.             ):
+752.                 self._log(DEBUG, msg)
+753.             self.transport.saved_exception = BadAuthenticationType(
+754.                 "Bad authentication type", authlist
+755.             )
+756.         else:
+757.             self._log(
+758.                 INFO, "Authentication ({}) failed.".format(self.auth_method)
+759.             )
+760.         self.authenticated = False
+761.         self.username = None
+762.         if self.auth_event is not None:
+763.             self.auth_event.set()
+764. 
+765.     def _parse_userauth_banner(self, m):
+766.         banner = m.get_string()
+767.         self.banner = banner
+768.         self._log(INFO, "Auth banner: {}".format(banner))
+769.         # who cares.
+770. 
+771.     def _parse_userauth_info_request(self, m):
+772.         if self.auth_method != "keyboard-interactive":
+773.             raise SSHException("Illegal info request from server")
+774.         title = m.get_text()
+775.         instructions = m.get_text()
+776.         m.get_binary()  # lang
+777.         prompts = m.get_int()
+778.         prompt_list = []
+779.         for i in range(prompts):
+780.             prompt_list.append((m.get_text(), m.get_boolean()))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py (lines 650-830)
+
+<details>
+<summary>181 lines</summary>
+
+```
+650.     def _auth(
+651.         self,
+652.         username,
+653.         password,
+654.         pkey,
+655.         key_filenames,
+656.         allow_agent,
+657.         look_for_keys,
+658.         gss_auth,
+659.         gss_kex,
+660.         gss_deleg_creds,
+661.         gss_host,
+662.         passphrase,
+663.     ):
+664.         """
+665.         Try, in order:
+666. 
+667.             - The key(s) passed in, if one was passed in.
+668.             - Any key we can find through an SSH agent (if allowed).
+669.             - Any id_* key discoverable in ~/.ssh/ (if allowed).
+670.             - Plain username/password auth, if a password was given.
+671. 
+672.         (The password might be needed to unlock a private key [if 'passphrase'
+673.         isn't also given], or for two-factor authentication [for which it is
+674.         required].)
+675.         """
+676.         saved_exception = None
+677.         two_factor = False
+678.         allowed_types = set()
+679.         two_factor_types = {"keyboard-interactive", "password"}
+680.         if passphrase is None and password is not None:
+681.             passphrase = password
+682. 
+683.         # If GSS-API support and GSS-PI Key Exchange was performed, we attempt
+684.         # authentication with gssapi-keyex.
+685.         if gss_kex and self._transport.gss_kex_used:
+686.             try:
+687.                 self._transport.auth_gssapi_keyex(username)
+688.                 return
+689.             except Exception as e:
+690.                 saved_exception = e
+691. 
+692.         # Try GSS-API authentication (gssapi-with-mic) only if GSS-API Key
+693.         # Exchange is not performed, because if we use GSS-API for the key
+694.         # exchange, there is already a fully established GSS-API context, so
+695.         # why should we do that again?
+696.         if gss_auth:
+697.             try:
+698.                 return self._transport.auth_gssapi_with_mic(
+699.                     username, gss_host, gss_deleg_creds
+700.                 )
+701.             except Exception as e:
+702.                 saved_exception = e
+703. 
+704.         if pkey is not None:
+705.             try:
+706.                 self._log(
+707.                     DEBUG,
+708.                     "Trying SSH key {}".format(
+709.                         hexlify(pkey.get_fingerprint())
+710.                     ),
+711.                 )
+712.                 allowed_types = set(
+713.                     self._transport.auth_publickey(username, pkey)
+714.                 )
+715.                 two_factor = allowed_types & two_factor_types
+716.                 if not two_factor:
+717.                     return
+718.             except SSHException as e:
+719.                 saved_exception = e
+720. 
+721.         if not two_factor:
+722.             for key_filename in key_filenames:
+723.                 # TODO 4.0: leverage PKey.from_path() if we don't end up just
+724.                 # killing SSHClient entirely
+725.                 for pkey_class in (RSAKey, ECDSAKey, Ed25519Key):
+726.                     try:
+727.                         key = self._key_from_filepath(
+728.                             key_filename, pkey_class, passphrase
+729.                         )
+730.                         allowed_types = set(
+731.                             self._transport.auth_publickey(username, key)
+732.                         )
+733.                         two_factor = allowed_types & two_factor_types
+734.                         if not two_factor:
+735.                             return
+736.                         break
+737.                     except SSHException as e:
+738.                         saved_exception = e
+739. 
+740.         if not two_factor and allow_agent:
+741.             if self._agent is None:
+742.                 self._agent = Agent()
+743. 
+744.             for key in self._agent.get_keys():
+745.                 try:
+746.                     id_ = hexlify(key.get_fingerprint())
+747.                     self._log(DEBUG, "Trying SSH agent key {}".format(id_))
+748.                     # for 2-factor auth a successfully auth'd key password
+749.                     # will return an allowed 2fac auth method
+750.                     allowed_types = set(
+751.                         self._transport.auth_publickey(username, key)
+752.                     )
+753.                     two_factor = allowed_types & two_factor_types
+754.                     if not two_factor:
+755.                         return
+756.                     break
+757.                 except SSHException as e:
+758.                     saved_exception = e
+759. 
+760.         if not two_factor:
+761.             keyfiles = []
+762. 
+763.             for keytype, name in [
+764.                 (RSAKey, "rsa"),
+765.                 (ECDSAKey, "ecdsa"),
+766.                 (Ed25519Key, "ed25519"),
+767.             ]:
+768.                 # ~/ssh/ is for windows
+769.                 for directory in [".ssh", "ssh"]:
+770.                     full_path = os.path.expanduser(
+771.                         "~/{}/id_{}".format(directory, name)
+772.                     )
+773.                     if os.path.isfile(full_path):
+774.                         # TODO: only do this append if below did not run
+775.                         keyfiles.append((keytype, full_path))
+776.                         if os.path.isfile(full_path + "-cert.pub"):
+777.                             keyfiles.append((keytype, full_path + "-cert.pub"))
+778. 
+779.             if not look_for_keys:
+780.                 keyfiles = []
+781. 
+782.             for pkey_class, filename in keyfiles:
+783.                 try:
+784.                     key = self._key_from_filepath(
+785.                         filename, pkey_class, passphrase
+786.                     )
+787.                     # for 2-factor auth a successfully auth'd key will result
+788.                     # in ['password']
+789.                     allowed_types = set(
+790.                         self._transport.auth_publickey(username, key)
+791.                     )
+792.                     two_factor = allowed_types & two_factor_types
+793.                     if not two_factor:
+794.                         return
+795.                     break
+796.                 except (SSHException, IOError) as e:
+797.                     saved_exception = e
+798. 
+799.         if password is not None:
+800.             try:
+801.                 self._transport.auth_password(username, password)
+802.                 return
+803.             except SSHException as e:
+804.                 saved_exception = e
+805.         elif two_factor:
+806.             try:
+807.                 self._transport.auth_interactive_dumb(username)
+808.                 return
+809.             except SSHException as e:
+810.                 saved_exception = e
+811. 
+812.         # if we got an auth-failed exception earlier, re-raise it
+813.         if saved_exception is not None:
+814.             raise saved_exception
+815.         raise SSHException("No authentication methods available")
+816. 
+817.     def _log(self, level, msg):
+818.         self._transport._log(level, msg)
+819. 
+820. 
+821. class MissingHostKeyPolicy:
+822.     """
+823.     Interface for defining the policy that `.SSHClient` should use when the
+824.     SSH server's hostname is not in either the system host keys or the
+825.     application's keys.  Pre-made classes implement policies for automatically
+826.     adding the key to the application's `.HostKeys` object (`.AutoAddPolicy`),
+827.     and for automatically rejecting the key (`.RejectPolicy`).
+828. 
+829.     This function may be used to ask the user to verify the key, for example.
+830.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py (lines 1590-1665)
+
+<details>
+<summary>76 lines</summary>
+
+```
+1590.         made.  This is useful for some recent Gentoo and Debian distributions,
+1591.         which turn off plain password authentication in a misguided belief
+1592.         that interactive authentication is "more secure".  (It's not.)
+1593. 
+1594.         If the server requires multi-step authentication (which is very rare),
+1595.         this method will return a list of auth types permissible for the next
+1596.         step.  Otherwise, in the normal case, an empty list is returned.
+1597. 
+1598.         :param str username: the username to authenticate as
+1599.         :param basestring password: the password to authenticate with
+1600.         :param .threading.Event event:
+1601.             an event to trigger when the authentication attempt is complete
+1602.             (whether it was successful or not)
+1603.         :param bool fallback:
+1604.             ``True`` if an attempt at an automated "interactive" password auth
+1605.             should be made if the server doesn't support normal password auth
+1606.         :return:
+1607.             list of auth types permissible for the next stage of
+1608.             authentication (normally empty)
+1609. 
+1610.         :raises:
+1611.             `.BadAuthenticationType` -- if password authentication isn't
+1612.             allowed by the server for this user (and no event was passed in)
+1613.         :raises:
+1614.             `.AuthenticationException` -- if the authentication failed (and no
+1615.             event was passed in)
+1616.         :raises: `.SSHException` -- if there was a network error
+1617.         """
+1618.         if (not self.active) or (not self.initial_kex_done):
+1619.             # we should never try to send the password unless we're on a secure
+1620.             # link
+1621.             raise SSHException("No existing session")
+1622.         if event is None:
+1623.             my_event = threading.Event()
+1624.         else:
+1625.             my_event = event
+1626.         self.auth_handler = AuthHandler(self)
+1627.         self.auth_handler.auth_password(username, password, my_event)
+1628.         if event is not None:
+1629.             # caller wants to wait for event themselves
+1630.             return []
+1631.         try:
+1632.             return self.auth_handler.wait_for_response(my_event)
+1633.         except BadAuthenticationType as e:
+1634.             # if password auth isn't allowed, but keyboard-interactive *is*,
+1635.             # try to fudge it
+1636.             if not fallback or ("keyboard-interactive" not in e.allowed_types):
+1637.                 raise
+1638.             try:
+1639. 
+1640.                 def handler(title, instructions, fields):
+1641.                     if len(fields) > 1:
+1642.                         raise SSHException("Fallback authentication failed.")
+1643.                     if len(fields) == 0:
+1644.                         # for some reason, at least on os x, a 2nd request will
+1645.                         # be made with zero fields requested.  maybe it's just
+1646.                         # to try to fake out automated scripting of the exact
+1647.                         # type we're doing here.  *shrug* :)
+1648.                         return []
+1649.                     return [password]
+1650. 
+1651.                 return self.auth_interactive(username, handler)
+1652.             except SSHException:
+1653.                 # attempt failed; just raise the original exception
+1654.                 raise e
+1655. 
+1656.     def auth_publickey(self, username, key, event=None):
+1657.         """
+1658.         Authenticate to the server using a private key.  The key is used to
+1659.         sign data from the server, so it must include the private part.
+1660. 
+1661.         If an ``event`` is passed in, this method will return immediately, and
+1662.         the event will be triggered once authentication succeeds or fails.  On
+1663.         success, `is_authenticated` will return ``True``.  On failure, you may
+1664.         use `get_exception` to get more detailed error information.
+1665.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py (lines 1670-1760)
+
+<details>
+<summary>91 lines</summary>
+
+```
+1670.         If the server requires multi-step authentication (which is very rare),
+1671.         this method will return a list of auth types permissible for the next
+1672.         step.  Otherwise, in the normal case, an empty list is returned.
+1673. 
+1674.         :param str username: the username to authenticate as
+1675.         :param .PKey key: the private key to authenticate with
+1676.         :param .threading.Event event:
+1677.             an event to trigger when the authentication attempt is complete
+1678.             (whether it was successful or not)
+1679.         :return:
+1680.             list of auth types permissible for the next stage of
+1681.             authentication (normally empty)
+1682. 
+1683.         :raises:
+1684.             `.BadAuthenticationType` -- if public-key authentication isn't
+1685.             allowed by the server for this user (and no event was passed in)
+1686.         :raises:
+1687.             `.AuthenticationException` -- if the authentication failed (and no
+1688.             event was passed in)
+1689.         :raises: `.SSHException` -- if there was a network error
+1690.         """
+1691.         if (not self.active) or (not self.initial_kex_done):
+1692.             # we should never try to authenticate unless we're on a secure link
+1693.             raise SSHException("No existing session")
+1694.         if event is None:
+1695.             my_event = threading.Event()
+1696.         else:
+1697.             my_event = event
+1698.         self.auth_handler = AuthHandler(self)
+1699.         self.auth_handler.auth_publickey(username, key, my_event)
+1700.         if event is not None:
+1701.             # caller wants to wait for event themselves
+1702.             return []
+1703.         return self.auth_handler.wait_for_response(my_event)
+1704. 
+1705.     def auth_interactive(self, username, handler, submethods=""):
+1706.         """
+1707.         Authenticate to the server interactively.  A handler is used to answer
+1708.         arbitrary questions from the server.  On many servers, this is just a
+1709.         dumb wrapper around PAM.
+1710. 
+1711.         This method will block until the authentication succeeds or fails,
+1712.         periodically calling the handler asynchronously to get answers to
+1713.         authentication questions.  The handler may be called more than once
+1714.         if the server continues to ask questions.
+1715. 
+1716.         The handler is expected to be a callable that will handle calls of the
+1717.         form: ``handler(title, instructions, prompt_list)``.  The ``title`` is
+1718.         meant to be a dialog-window title, and the ``instructions`` are user
+1719.         instructions (both are strings).  ``prompt_list`` will be a list of
+1720.         prompts, each prompt being a tuple of ``(str, bool)``.  The string is
+1721.         the prompt and the boolean indicates whether the user text should be
+1722.         echoed.
+1723. 
+1724.         A sample call would thus be:
+1725.         ``handler('title', 'instructions', [('Password:', False)])``.
+1726. 
+1727.         The handler should return a list or tuple of answers to the server's
+1728.         questions.
+1729. 
+1730.         If the server requires multi-step authentication (which is very rare),
+1731.         this method will return a list of auth types permissible for the next
+1732.         step.  Otherwise, in the normal case, an empty list is returned.
+1733. 
+1734.         :param str username: the username to authenticate as
+1735.         :param callable handler: a handler for responding to server questions
+1736.         :param str submethods: a string list of desired submethods (optional)
+1737.         :return:
+1738.             list of auth types permissible for the next stage of
+1739.             authentication (normally empty).
+1740. 
+1741.         :raises: `.BadAuthenticationType` -- if public-key authentication isn't
+1742.             allowed by the server for this user
+1743.         :raises: `.AuthenticationException` -- if the authentication failed
+1744.         :raises: `.SSHException` -- if there was a network error
+1745. 
+1746.         .. versionadded:: 1.5
+1747.         """
+1748.         if (not self.active) or (not self.initial_kex_done):
+1749.             # we should never try to authenticate unless we're on a secure link
+1750.             raise SSHException("No existing session")
+1751.         my_event = threading.Event()
+1752.         self.auth_handler = AuthHandler(self)
+1753.         self.auth_handler.auth_interactive(
+1754.             username, handler, my_event, submethods
+1755.         )
+1756.         return self.auth_handler.wait_for_response(my_event)
+1757. 
+1758.     def auth_interactive_dumb(self, username, handler=None, submethods=""):
+1759.         """
+1760.         Authenticate to the server interactively but dumber.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py (lines 3370-3410)
+
+<details>
+<summary>41 lines</summary>
+
+```
+3370.             # be "too long" for any code doing ssh networking...
+3371.             time.sleep(0.1)
+3372.         self.auth_handler = self.get_auth_handler()
+3373. 
+3374.     def get_auth_handler(self):
+3375.         # NOTE: using new sibling subclass instead of classic AuthHandler
+3376.         return AuthOnlyHandler(self)
+3377. 
+3378.     def auth_none(self, username):
+3379.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3380.         self.ensure_session()
+3381.         return self.auth_handler.auth_none(username)
+3382. 
+3383.     def auth_password(self, username, password, fallback=True):
+3384.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3385.         self.ensure_session()
+3386.         try:
+3387.             return self.auth_handler.auth_password(username, password)
+3388.         except BadAuthenticationType as e:
+3389.             # if password auth isn't allowed, but keyboard-interactive *is*,
+3390.             # try to fudge it
+3391.             if not fallback or ("keyboard-interactive" not in e.allowed_types):
+3392.                 raise
+3393.             try:
+3394. 
+3395.                 def handler(title, instructions, fields):
+3396.                     if len(fields) > 1:
+3397.                         raise SSHException("Fallback authentication failed.")
+3398.                     if len(fields) == 0:
+3399.                         # for some reason, at least on os x, a 2nd request will
+3400.                         # be made with zero fields requested.  maybe it's just
+3401.                         # to try to fake out automated scripting of the exact
+3402.                         # type we're doing here.  *shrug* :)
+3403.                         return []
+3404.                     return [password]
+3405. 
+3406.                 return self.auth_interactive(username, handler)
+3407.             except SSHException:
+3408.                 # attempt to fudge failed; just raise the original exception
+3409.                 raise e
+3410.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### 💬 Copilot
+
+The partial-auth flow looks mostly intact in classic `Transport`; I’m checking the newer auth-only path too, since that’s the kind of upgrade-specific regression that would break multi-step login.
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `rg`
+
+**class\s+AuthOnlyHandler|def\s+auth_publickey|def\s+auth_password|PartialAuthentication|saved_exception|wait_for_response**
+
+"class\s+AuthOnlyHandler|def\s+auth_publickey|def\s+auth_password|PartialAuthentication|saved_exception|wait_for_response" in *.py (paramiko)
+
+<details>
+<summary>53 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:676:        saved_exception = None
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:690:                saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:702:                saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:719:                saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:738:                        saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:758:                    saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:797:                    saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:804:                saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:810:                saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:813:        if saved_exception is not None:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:814:            raise saved_exception
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/ssh_exception.py:75:class PartialAuthentication(AuthenticationException):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:550:        self.saved_exception = None
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1477:            e = self.saved_exception
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1478:            self.saved_exception = None
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1569:        return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1571:    def auth_password(self, username, password, event=None, fallback=True):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1632:            return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1656:    def auth_publickey(self, username, key, event=None):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1703:        return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1756:        return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1805:        return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:1828:        return self.auth_handler.wait_for_response(my_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:2283:                self.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:2286:                self.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:2296:                self.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:2300:                self.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3009:            self.saved_exception = ChannelException(reason, reason_text)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3368:            # AuthHandler.wait_for_response, re: 1/10 of a second. Could
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3383:    def auth_password(self, username, password, fallback=True):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3411:    def auth_publickey(self, username, key):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:71:    PartialAuthentication,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:122:    def auth_publickey(self, username, key, event):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:133:    def auth_password(self, username, password, event):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:236:    def wait_for_response(self, event):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:261:            if issubclass(e.__class__, PartialAuthentication):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:744:            self.transport.saved_exception = PartialAuthentication(authlist)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:753:            self.transport.saved_exception = BadAuthenticationType(
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:811:        self.transport.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:906:            self.transport.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:932:            self.transport.saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:968:class AuthOnlyHandler(AuthHandler):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:1018:        # still required for self.wait_for_response to function correctly (it's
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:1021:        # TODO: interestingly, wait_for_response itself doesn't actually
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:1024:        return self.wait_for_response(self.auth_event)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:1029:    def auth_publickey(self, username, key):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:1051:    def auth_password(self, username, password):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py:279:            # TODO: 'except PartialAuthentication' is needed for 2FA and
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py:72:        self._saved_exception = None
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py:573:                self._saved_exception = e
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py:591:        if self._saved_exception is not None:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py:592:            x = self._saved_exception
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/sftp_file.py:593:            self._saved_exception = None
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """
+2. Modern, adaptable authentication machinery.
+3. 
+4. Replaces certain parts of `.SSHClient`. For a concrete implementation, see the
+5. ``OpenSSHAuthStrategy`` class in `Fabric <https://fabfile.org>`_.
+6. """
+7. 
+8. from collections import namedtuple
+9. 
+10. from .agent import AgentKey
+11. from .util import get_logger
+12. from .ssh_exception import AuthenticationException
+13. 
+14. 
+15. class AuthSource:
+16.     """
+17.     Some SSH authentication source, such as a password, private key, or agent.
+18. 
+19.     See subclasses in this module for concrete implementations.
+20. 
+21.     All implementations must accept at least a ``username`` (``str``) kwarg.
+22.     """
+23. 
+24.     def __init__(self, username):
+25.         self.username = username
+26. 
+27.     def _repr(self, **kwargs):
+28.         # TODO: are there any good libs for this? maybe some helper from
+29.         # structlog?
+30.         pairs = [f"{k}={v!r}" for k, v in kwargs.items()]
+31.         joined = ", ".join(pairs)
+32.         return f"{self.__class__.__name__}({joined})"
+33. 
+34.     def __repr__(self):
+35.         return self._repr()
+36. 
+37.     def authenticate(self, transport):
+38.         """
+39.         Perform authentication.
+40.         """
+41.         raise NotImplementedError
+42. 
+43. 
+44. class NoneAuth(AuthSource):
+45.     """
+46.     Auth type "none", ie https://www.rfc-editor.org/rfc/rfc4252#section-5.2 .
+47.     """
+48. 
+49.     def authenticate(self, transport):
+50.         return transport.auth_none(self.username)
+51. 
+52. 
+53. class Password(AuthSource):
+54.     """
+55.     Password authentication.
+56. 
+57.     :param callable password_getter:
+58.         A lazy callable that should return a `str` password value at
+59.         authentication time, such as a `functools.partial` wrapping
+60.         `getpass.getpass`, an API call to a secrets store, or similar.
+61. 
+62.         If you already know the password at instantiation time, you should
+63.         simply use something like ``lambda: "my literal"`` (for a literal, but
+64.         also, shame on you!) or ``lambda: variable_name`` (for something stored
+65.         in a variable).
+66.     """
+67. 
+68.     def __init__(self, username, password_getter):
+69.         super().__init__(username=username)
+70.         self.password_getter = password_getter
+71. 
+72.     def __repr__(self):
+73.         # Password auth is marginally more 'username-caring' than pkeys, so may
+74.         # as well log that info here.
+75.         return super()._repr(user=self.username)
+76. 
+77.     def authenticate(self, transport):
+78.         # Lazily get the password, in case it's prompting a user
+79.         # TODO: be nice to log source _of_ the password?
+80.         password = self.password_getter()
+81.         return transport.auth_password(self.username, password)
+82. 
+83. 
+84. # TODO 4.0: twiddle this, or PKey, or both, so they're more obviously distinct.
+85. # TODO 4.0: the obvious is to make this more wordy (PrivateKeyAuth), the
+86. # minimalist approach might be to rename PKey to just Key (esp given all the
+87. # subclasses are WhateverKey and not WhateverPKey)
+88. class PrivateKey(AuthSource):
+89.     """
+90.     Essentially a mixin for private keys.
+91. 
+92.     Knows how to auth, but leaves key material discovery/loading/decryption to
+93.     subclasses.
+94. 
+95.     Subclasses **must** ensure that they've set ``self.pkey`` to a decrypted
+96.     `.PKey` instance before calling ``super().authenticate``; typically
+97.     either in their ``__init__``, or in an overridden ``authenticate`` prior to
+98.     its `super` call.
+99.     """
+100. 
+101.     def authenticate(self, transport):
+102.         return transport.auth_publickey(self.username, self.pkey)
+103. 
+104. 
+105. class InMemoryPrivateKey(PrivateKey):
+106.     """
+107.     An in-memory, decrypted `.PKey` object.
+108.     """
+109. 
+110.     def __init__(self, username, pkey):
+111.         super().__init__(username=username)
+112.         # No decryption (presumably) necessary!
+113.         self.pkey = pkey
+114. 
+115.     def __repr__(self):
+116.         # NOTE: most of interesting repr-bits for private keys is in PKey.
+117.         # TODO: tacking on agent-ness like this is a bit awkward, but, eh?
+118.         rep = super()._repr(pkey=self.pkey)
+119.         if isinstance(self.pkey, AgentKey):
+120.             rep += " [agent]"
+121.         return rep
+122. 
+123. 
+124. class OnDiskPrivateKey(PrivateKey):
+125.     """
+126.     Some on-disk private key that needs opening and possibly decrypting.
+127. 
+128.     :param str source:
+129.         String tracking where this key's path was specified; should be one of
+130.         ``"ssh-config"``, ``"python-config"``, or ``"implicit-home"``.
+131.     :param Path path:
+132.         The filesystem path this key was loaded from.
+133.     :param PKey pkey:
+134.         The `PKey` object this auth source uses/represents.
+135.     """
+136. 
+137.     def __init__(self, username, source, path, pkey):
+138.         super().__init__(username=username)
+139.         self.source = source
+140.         allowed = ("ssh-config", "python-config", "implicit-home")
+141.         if source not in allowed:
+142.             raise ValueError(f"source argument must be one of: {allowed!r}")
+143.         self.path = path
+144.         # Superclass wants .pkey, other two are mostly for display/debugging.
+145.         self.pkey = pkey
+146. 
+147.     def __repr__(self):
+148.         return self._repr(
+149.             key=self.pkey, source=self.source, path=str(self.path)
+150.         )
+151. 
+152. 
+153. # TODO re sources: is there anything in an OpenSSH config file that doesn't fit
+154. # into what Paramiko already had kwargs for?
+155. 
+156. 
+157. SourceResult = namedtuple("SourceResult", ["source", "result"])
+158. 
+159. # TODO: tempting to make this an OrderedDict, except the keys essentially want
+160. # to be rich objects (AuthSources) which do not make for useful user indexing?
+161. # TODO: members being vanilla tuples is pretty old-school/expedient; they
+162. # "really" want to be something that's type friendlier (unless the tuple's 2nd
+163. # member being a Union of two types is "fine"?), which I assume means yet more
+164. # classes, eg an abstract SourceResult with concrete AuthSuccess and
+165. # AuthFailure children?
+166. # TODO: arguably we want __init__ typechecking of the members (or to leverage
+167. # mypy by classifying this literally as list-of-AuthSource?)
+168. class AuthResult(list):
+169.     """
+170.     Represents a partial or complete SSH authentication attempt.
+171. 
+172.     This class conceptually extends `AuthStrategy` by pairing the former's
+173.     authentication **sources** with the **results** of trying to authenticate
+174.     with them.
+175. 
+176.     `AuthResult` is a (subclass of) `list` of `namedtuple`, which are of the
+177.     form ``namedtuple('SourceResult', 'source', 'result')`` (where the
+178.     ``source`` member is an `AuthSource` and the ``result`` member is either a
+179.     return value from the relevant `.Transport` method, or an exception
+180.     object).
+181. 
+182.     .. note::
+183.         Transport auth method results are always themselves a ``list`` of "next
+184.         allowable authentication methods".
+185. 
+186.         In the simple case of "you just authenticated successfully", it's an
+187.         empty list; if your auth was rejected but you're allowed to try again,
+188.         it will be a list of string method names like ``pubkey`` or
+189.         ``password``.
+190. 
+191.         The ``__str__`` of this class represents the empty-list scenario as the
+192.         word ``success``, which should make reading the result of an
+193.         authentication session more obvious to humans.
+194. 
+195.     Instances also have a `strategy` attribute referencing the `AuthStrategy`
+196.     which was attempted.
+197.     """
+198. 
+199.     def __init__(self, strategy, *args, **kwargs):
+200.         self.strategy = strategy
+201.         super().__init__(*args, **kwargs)
+202. 
+203.     def __str__(self):
+204.         # NOTE: meaningfully distinct from __repr__, which still wants to use
+205.         # superclass' implementation.
+206.         # TODO: go hog wild, use rich.Table? how is that on degraded term's?
+207.         # TODO: test this lol
+208.         return "\n".join(
+209.             f"{x.source} -> {x.result or 'success'}" for x in self
+210.         )
+211. 
+212. 
+213. # TODO 4.0: descend from SSHException or even just Exception
+214. class AuthFailure(AuthenticationException):
+215.     """
+216.     Basic exception wrapping an `AuthResult` indicating overall auth failure.
+217. 
+218.     Note that `AuthFailure` descends from `AuthenticationException` but is
+219.     generally "higher level"; the latter is now only raised by individual
+220.     `AuthSource` attempts and should typically only be seen by users when
+221.     encapsulated in this class. It subclasses `AuthenticationException`
+222.     primarily for backwards compatibility reasons.
+223.     """
+224. 
+225.     def __init__(self, result):
+226.         self.result = result
+227. 
+228.     def __str__(self):
+229.         return "\n" + str(self.result)
+230. 
+231. 
+232. class AuthStrategy:
+233.     """
+234.     This class represents one or more attempts to auth with an SSH server.
+235. 
+236.     By default, subclasses must at least accept an ``ssh_config``
+237.     (`.SSHConfig`) keyword argument, but may opt to accept more as needed for
+238.     their particular strategy.
+239.     """
+240. 
+241.     def __init__(
+242.         self,
+243.         ssh_config,
+244.     ):
+245.         self.ssh_config = ssh_config
+246.         self.log = get_logger(__name__)
+247. 
+248.     def get_sources(self):
+249.         """
+250.         Generator yielding `AuthSource` instances, in the order to try.
+251. 
+252.         This is the primary override point for subclasses: you figure out what
+253.         sources you need, and ``yield`` them.
+254. 
+255.         Subclasses _of_ subclasses may find themselves wanting to do things
+256.         like filtering or discarding around a call to `super`.
+257.         """
+258.         raise NotImplementedError
+259. 
+260.     def authenticate(self, transport):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py (lines 3300-3470)
+
+<details>
+<summary>158 lines</summary>
+
+```
+3300. 
+3301. class ServiceRequestingTransport(Transport):
+3302.     """
+3303.     Transport, but also handling service requests, like it oughtta!
+3304. 
+3305.     .. versionadded:: 3.2
+3306.     """
+3307. 
+3308.     # NOTE: this purposefully duplicates some of the parent class in order to
+3309.     # modernize, refactor, etc. The intent is that eventually we will collapse
+3310.     # this one onto the parent in a backwards incompatible release.
+3311. 
+3312.     def __init__(self, *args, **kwargs):
+3313.         super().__init__(*args, **kwargs)
+3314.         self._service_userauth_accepted = False
+3315.         self._handler_table[MSG_SERVICE_ACCEPT] = self._parse_service_accept
+3316. 
+3317.     def _parse_service_accept(self, m):
+3318.         service = m.get_text()
+3319.         # Short-circuit for any service name not ssh-userauth.
+3320.         # NOTE: it's technically possible for 'service name' in
+3321.         # SERVICE_REQUEST/ACCEPT messages to be "ssh-connection" --
+3322.         # but I don't see evidence of Paramiko ever initiating or expecting to
+3323.         # receive one of these. We /do/ see the 'service name' field in
+3324.         # MSG_USERAUTH_REQUEST/ACCEPT/FAILURE set to this string, but that is a
+3325.         # different set of handlers, so...!
+3326.         if service != "ssh-userauth":
+3327.             # TODO 4.0: consider erroring here (with an ability to opt out?)
+3328.             # instead as it probably means something went Very Wrong.
+3329.             self._log(
+3330.                 DEBUG, 'Service request "{}" accepted (?)'.format(service)
+3331.             )
+3332.             return
+3333.         # Record that we saw a service-userauth acceptance, meaning we are free
+3334.         # to submit auth requests.
+3335.         self._service_userauth_accepted = True
+3336.         self._log(DEBUG, "MSG_SERVICE_ACCEPT received; auth may begin")
+3337. 
+3338.     def ensure_session(self):
+3339.         # Make sure we're not trying to auth on a not-yet-open or
+3340.         # already-closed transport session; that's our responsibility, not that
+3341.         # of AuthHandler.
+3342.         if (not self.active) or (not self.initial_kex_done):
+3343.             # TODO: better error message? this can happen in many places, eg
+3344.             # user error (authing before connecting) or developer error (some
+3345.             # improperly handled pre/mid auth shutdown didn't become fatal
+3346.             # enough). The latter is much more common & should ideally be fixed
+3347.             # by terminating things harder?
+3348.             raise SSHException("No existing session")
+3349.         # Also make sure we've actually been told we are allowed to auth.
+3350.         if self._service_userauth_accepted:
+3351.             return
+3352.         # Or request to do so, otherwise.
+3353.         m = Message()
+3354.         m.add_byte(cMSG_SERVICE_REQUEST)
+3355.         m.add_string("ssh-userauth")
+3356.         self._log(DEBUG, "Sending MSG_SERVICE_REQUEST: ssh-userauth")
+3357.         self._send_message(m)
+3358.         # Now we wait to hear back; the user is expecting a blocking-style auth
+3359.         # request so there's no point giving control back anywhere.
+3360.         while not self._service_userauth_accepted:
+3361.             # TODO: feels like we're missing an AuthHandler Event like
+3362.             # 'self.auth_event' which is set when AuthHandler shuts down in
+3363.             # ways good AND bad. Transport only seems to have completion_event
+3364.             # which is unclear re: intent, eg it's set by newkeys which always
+3365.             # happens on connection, so it'll always be set by the time we get
+3366.             # here.
+3367.             # NOTE: this copies the timing of event.wait() in
+3368.             # AuthHandler.wait_for_response, re: 1/10 of a second. Could
+3369.             # presumably be smaller, but seems unlikely this period is going to
+3370.             # be "too long" for any code doing ssh networking...
+3371.             time.sleep(0.1)
+3372.         self.auth_handler = self.get_auth_handler()
+3373. 
+3374.     def get_auth_handler(self):
+3375.         # NOTE: using new sibling subclass instead of classic AuthHandler
+3376.         return AuthOnlyHandler(self)
+3377. 
+3378.     def auth_none(self, username):
+3379.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3380.         self.ensure_session()
+3381.         return self.auth_handler.auth_none(username)
+3382. 
+3383.     def auth_password(self, username, password, fallback=True):
+3384.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3385.         self.ensure_session()
+3386.         try:
+3387.             return self.auth_handler.auth_password(username, password)
+3388.         except BadAuthenticationType as e:
+3389.             # if password auth isn't allowed, but keyboard-interactive *is*,
+3390.             # try to fudge it
+3391.             if not fallback or ("keyboard-interactive" not in e.allowed_types):
+3392.                 raise
+3393.             try:
+3394. 
+3395.                 def handler(title, instructions, fields):
+3396.                     if len(fields) > 1:
+3397.                         raise SSHException("Fallback authentication failed.")
+3398.                     if len(fields) == 0:
+3399.                         # for some reason, at least on os x, a 2nd request will
+3400.                         # be made with zero fields requested.  maybe it's just
+3401.                         # to try to fake out automated scripting of the exact
+3402.                         # type we're doing here.  *shrug* :)
+3403.                         return []
+3404.                     return [password]
+3405. 
+3406.                 return self.auth_interactive(username, handler)
+3407.             except SSHException:
+3408.                 # attempt to fudge failed; just raise the original exception
+3409.                 raise e
+3410. 
+3411.     def auth_publickey(self, username, key):
+3412.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3413.         self.ensure_session()
+3414.         return self.auth_handler.auth_publickey(username, key)
+3415. 
+3416.     def auth_interactive(self, username, handler, submethods=""):
+3417.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3418.         self.ensure_session()
+3419.         return self.auth_handler.auth_interactive(
+3420.             username, handler, submethods
+3421.         )
+3422. 
+3423.     def auth_interactive_dumb(self, username, handler=None, submethods=""):
+3424.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3425.         # NOTE: legacy impl omitted equiv of ensure_session since it just wraps
+3426.         # another call to an auth method. however we reinstate it for
+3427.         # consistency reasons.
+3428.         self.ensure_session()
+3429.         if not handler:
+3430. 
+3431.             def handler(title, instructions, prompt_list):
+3432.                 answers = []
+3433.                 if title:
+3434.                     print(title.strip())
+3435.                 if instructions:
+3436.                     print(instructions.strip())
+3437.                 for prompt, show_input in prompt_list:
+3438.                     print(prompt.strip(), end=" ")
+3439.                     answers.append(input())
+3440.                 return answers
+3441. 
+3442.         return self.auth_interactive(username, handler, submethods)
+3443. 
+3444.     def auth_gssapi_with_mic(self, username, gss_host, gss_deleg_creds):
+3445.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3446.         self.ensure_session()
+3447.         self.auth_handler = self.get_auth_handler()
+3448.         return self.auth_handler.auth_gssapi_with_mic(
+3449.             username, gss_host, gss_deleg_creds
+3450.         )
+3451. 
+3452.     def auth_gssapi_keyex(self, username):
+3453.         # TODO 4.0: merge to parent, preserving (most of) docstring
+3454.         self.ensure_session()
+3455.         self.auth_handler = self.get_auth_handler()
+3456.         return self.auth_handler.auth_gssapi_keyex(username)
+3457.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py (lines 960-1085)
+
+<details>
+<summary>126 lines</summary>
+
+```
+960. 
+961.     @property
+962.     def _handler_table(self):
+963.         # TODO: determine if we can cut this up like we did for the primary
+964.         # AuthHandler class.
+965.         return self.__handler_table
+966. 
+967. 
+968. class AuthOnlyHandler(AuthHandler):
+969.     """
+970.     AuthHandler, and just auth, no service requests!
+971. 
+972.     .. versionadded:: 3.2
+973.     """
+974. 
+975.     # NOTE: this purposefully duplicates some of the parent class in order to
+976.     # modernize, refactor, etc. The intent is that eventually we will collapse
+977.     # this one onto the parent in a backwards incompatible release.
+978. 
+979.     @property
+980.     def _client_handler_table(self):
+981.         my_table = super()._client_handler_table.copy()
+982.         del my_table[MSG_SERVICE_ACCEPT]
+983.         return my_table
+984. 
+985.     def send_auth_request(self, username, method, finish_message=None):
+986.         """
+987.         Submit a userauth request message & wait for response.
+988. 
+989.         Performs the transport message send call, sets self.auth_event, and
+990.         will lock-n-block as necessary to both send, and wait for response to,
+991.         the USERAUTH_REQUEST.
+992. 
+993.         Most callers will want to supply a callback to ``finish_message``,
+994.         which accepts a Message ``m`` and may call mutator methods on it to add
+995.         more fields.
+996.         """
+997.         # Store a few things for reference in handlers, including auth failure
+998.         # handler (which needs to know if we were using a bad method, etc)
+999.         self.auth_method = method
+1000.         self.username = username
+1001.         # Generic userauth request fields
+1002.         m = Message()
+1003.         m.add_byte(cMSG_USERAUTH_REQUEST)
+1004.         m.add_string(username)
+1005.         m.add_string("ssh-connection")
+1006.         m.add_string(method)
+1007.         # Caller usually has more to say, such as injecting password, key etc
+1008.         finish_message(m)
+1009.         # TODO 4.0: seems odd to have the client handle the lock and not
+1010.         # Transport; that _may_ have been an artifact of allowing user
+1011.         # threading event injection? Regardless, we don't want to move _this_
+1012.         # locking into Transport._send_message now, because lots of other
+1013.         # untouched code also uses that method and we might end up
+1014.         # double-locking (?) but 4.0 would be a good time to revisit.
+1015.         with self.transport.lock:
+1016.             self.transport._send_message(m)
+1017.         # We have cut out the higher level event args, but self.auth_event is
+1018.         # still required for self.wait_for_response to function correctly (it's
+1019.         # the mechanism used by the auth success/failure handlers, the abort
+1020.         # handler, and a few other spots like in gssapi.
+1021.         # TODO: interestingly, wait_for_response itself doesn't actually
+1022.         # enforce that its event argument and self.auth_event are the same...
+1023.         self.auth_event = threading.Event()
+1024.         return self.wait_for_response(self.auth_event)
+1025. 
+1026.     def auth_none(self, username):
+1027.         return self.send_auth_request(username, "none")
+1028. 
+1029.     def auth_publickey(self, username, key):
+1030.         key_type, bits = self._get_key_type_and_bits(key)
+1031.         algorithm = self._finalize_pubkey_algorithm(key_type)
+1032.         blob = self._get_session_blob(
+1033.             key,
+1034.             "ssh-connection",
+1035.             username,
+1036.             algorithm,
+1037.         )
+1038. 
+1039.         def finish(m):
+1040.             # This field doesn't appear to be named, but is False when querying
+1041.             # for permission (ie knowing whether to even prompt a user for
+1042.             # passphrase, etc) or True when just going for it. Paramiko has
+1043.             # never bothered with the former type of message, apparently.
+1044.             m.add_boolean(True)
+1045.             m.add_string(algorithm)
+1046.             m.add_string(bits)
+1047.             m.add_string(key.sign_ssh_data(blob, algorithm))
+1048. 
+1049.         return self.send_auth_request(username, "publickey", finish)
+1050. 
+1051.     def auth_password(self, username, password):
+1052.         def finish(m):
+1053.             # Unnamed field that equates to "I am changing my password", which
+1054.             # Paramiko clientside never supported and serverside only sort of
+1055.             # supported.
+1056.             m.add_boolean(False)
+1057.             m.add_string(b(password))
+1058. 
+1059.         return self.send_auth_request(username, "password", finish)
+1060. 
+1061.     def auth_interactive(self, username, handler, submethods=""):
+1062.         """
+1063.         response_list = handler(title, instructions, prompt_list)
+1064.         """
+1065.         # Unlike most siblings, this auth method _does_ require other
+1066.         # superclass handlers (eg userauth info request) to understand
+1067.         # what's going on, so we still set some self attributes.
+1068.         self.auth_method = "keyboard_interactive"
+1069.         self.interactive_handler = handler
+1070. 
+1071.         def finish(m):
+1072.             # Empty string for deprecated language tag field, per RFC 4256:
+1073.             # https://www.rfc-editor.org/rfc/rfc4256#section-3.1
+1074.             m.add_string("")
+1075.             m.add_string(submethods)
+1076. 
+1077.         return self.send_auth_request(username, "keyboard-interactive", finish)
+1078. 
+1079.     # NOTE: not strictly 'auth only' related, but allows users to opt-in.
+1080.     def _choose_fallback_pubkey_algorithm(self, key_type, my_algos):
+1081.         msg = "Server did not send a server-sig-algs list; defaulting to something in our preferred algorithms list"  # noqa
+1082.         self._log(DEBUG, msg)
+1083.         noncert_key_type = key_type.replace("-cert-v01@openssh.com", "")
+1084.         if key_type in my_algos or noncert_key_type in my_algos:
+1085.             actual = key_type if key_type in my_algos else noncert_key_type
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_strategy.py (lines 260-360)
+
+<details>
+<summary>48 lines</summary>
+
+```
+260.     def authenticate(self, transport):
+261.         """
+262.         Handles attempting `AuthSource` instances yielded from `get_sources`.
+263. 
+264.         You *normally* won't need to override this, but it's an option for
+265.         advanced users.
+266.         """
+267.         succeeded = False
+268.         overall_result = AuthResult(strategy=self)
+269.         # TODO: arguably we could fit in a "send none auth, record allowed auth
+270.         # types sent back" thing here as OpenSSH-client does, but that likely
+271.         # wants to live in fabric.OpenSSHAuthStrategy as not all target servers
+272.         # will implement it!
+273.         # TODO: needs better "server told us too many attempts" checking!
+274.         for source in self.get_sources():
+275.             self.log.debug(f"Trying {source}")
+276.             try:  # NOTE: this really wants to _only_ wrap the authenticate()!
+277.                 result = source.authenticate(transport)
+278.                 succeeded = True
+279.             # TODO: 'except PartialAuthentication' is needed for 2FA and
+280.             # similar, as per old SSHClient.connect - it is the only way
+281.             # AuthHandler supplies access to the 'name-list' field from
+282.             # MSG_USERAUTH_FAILURE, at present.
+283.             except Exception as e:
+284.                 result = e
+285.                 # TODO: look at what this could possibly raise, we don't really
+286.                 # want Exception here, right? just SSHException subclasses? or
+287.                 # do we truly want to capture anything at all with assumption
+288.                 # it's easy enough for users to look afterwards?
+289.                 # NOTE: showing type, not message, for tersity & also most of
+290.                 # the time it's basically just "Authentication failed."
+291.                 source_class = e.__class__.__name__
+292.                 self.log.info(
+293.                     f"Authentication via {source} failed with {source_class}"
+294.                 )
+295.             overall_result.append(SourceResult(source, result))
+296.             if succeeded:
+297.                 break
+298.         # Gotta die here if nothing worked, otherwise Transport's main loop
+299.         # just kinda hangs out until something times out!
+300.         if not succeeded:
+301.             raise AuthFailure(result=overall_result)
+302.         # Success: give back what was done, in case they care.
+303.         return overall_result
+304. 
+305.     # TODO: is there anything OpenSSH client does which _can't_ cleanly map to
+306.     # iterating a generator?
+307.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `rg`
+
+**ServiceRequestingTransport|AuthOnlyHandler|auth_strategy**
+
+"ServiceRequestingTransport|AuthOnlyHandler|auth_strategy" in *.py (paramiko)
+
+<details>
+<summary>13 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:42:from paramiko.auth_handler import AuthHandler, AuthOnlyHandler
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3301:class ServiceRequestingTransport(Transport):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/transport.py:3376:        return AuthOnlyHandler(self)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py:968:class AuthOnlyHandler(AuthHandler):
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:240:        auth_strategy=None,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:325:        :param auth_strategy:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:337:            `.AuthResult` if ``auth_strategy`` is non-``None``; otherwise,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:345:            if authentication failed (when ``auth_strategy`` is non-``None``;
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:370:            Added the ``auth_strategy`` argument.
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:472:        if auth_strategy is not None:
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py:473:            return auth_strategy.authenticate(transport=t)
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/__init__.py:26:    ServiceRequestingTransport,
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/__init__.py:37:from paramiko.auth_strategy import (
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py (lines 200-420)
+
+<details>
+<summary>221 lines</summary>
+
+```
+200.         guess = True
+201.         addrinfos = socket.getaddrinfo(
+202.             hostname, port, socket.AF_UNSPEC, socket.SOCK_STREAM
+203.         )
+204.         for (family, socktype, proto, canonname, sockaddr) in addrinfos:
+205.             if socktype == socket.SOCK_STREAM:
+206.                 yield family, sockaddr
+207.                 guess = False
+208. 
+209.         # some OS like AIX don't indicate SOCK_STREAM support, so just
+210.         # guess. :(  We only do this if we did not get a single result marked
+211.         # as socktype == SOCK_STREAM.
+212.         if guess:
+213.             for family, _, _, _, sockaddr in addrinfos:
+214.                 yield family, sockaddr
+215. 
+216.     def connect(
+217.         self,
+218.         hostname,
+219.         port=SSH_PORT,
+220.         username=None,
+221.         password=None,
+222.         pkey=None,
+223.         key_filename=None,
+224.         timeout=None,
+225.         allow_agent=True,
+226.         look_for_keys=True,
+227.         compress=False,
+228.         sock=None,
+229.         gss_auth=False,
+230.         gss_kex=False,
+231.         gss_deleg_creds=True,
+232.         gss_host=None,
+233.         banner_timeout=None,
+234.         auth_timeout=None,
+235.         channel_timeout=None,
+236.         gss_trust_dns=True,
+237.         passphrase=None,
+238.         disabled_algorithms=None,
+239.         transport_factory=None,
+240.         auth_strategy=None,
+241.     ):
+242.         """
+243.         Connect to an SSH server and authenticate to it.  The server's host key
+244.         is checked against the system host keys (see `load_system_host_keys`)
+245.         and any local host keys (`load_host_keys`).  If the server's hostname
+246.         is not found in either set of host keys, the missing host key policy
+247.         is used (see `set_missing_host_key_policy`).  The default policy is
+248.         to reject the key and raise an `.SSHException`.
+249. 
+250.         Authentication is attempted in the following order of priority:
+251. 
+252.             - The ``pkey`` or ``key_filename`` passed in (if any)
+253. 
+254.               - ``key_filename`` may contain OpenSSH public certificate paths
+255.                 as well as regular private-key paths; when files ending in
+256.                 ``-cert.pub`` are found, they are assumed to match a private
+257.                 key, and both components will be loaded. (The private key
+258.                 itself does *not* need to be listed in ``key_filename`` for
+259.                 this to occur - *just* the certificate.)
+260. 
+261.             - Any key we can find through an SSH agent
+262.             - Any ``id_*`` keys discoverable in ``~/.ssh/``
+263. 
+264.               - When OpenSSH-style public certificates exist that match an
+265.                 existing such private key (so e.g. one has ``id_rsa`` and
+266.                 ``id_rsa-cert.pub``) the certificate will be loaded alongside
+267.                 the private key and used for authentication.
+268. 
+269.             - Plain username/password auth, if a password was given
+270. 
+271.         If a private key requires a password to unlock it, and a password is
+272.         passed in, that password will be used to attempt to unlock the key.
+273. 
+274.         :param str hostname: the server to connect to
+275.         :param int port: the server port to connect to
+276.         :param str username:
+277.             the username to authenticate as (defaults to the current local
+278.             username)
+279.         :param str password:
+280.             Used for password authentication; is also used for private key
+281.             decryption if ``passphrase`` is not given.
+282.         :param str passphrase:
+283.             Used for decrypting private keys.
+284.         :param .PKey pkey: an optional private key to use for authentication
+285.         :param str key_filename:
+286.             the filename, or list of filenames, of optional private key(s)
+287.             and/or certs to try for authentication
+288.         :param float timeout:
+289.             an optional timeout (in seconds) for the TCP connect
+290.         :param bool allow_agent:
+291.             set to False to disable connecting to the SSH agent
+292.         :param bool look_for_keys:
+293.             set to False to disable searching for discoverable private key
+294.             files in ``~/.ssh/``
+295.         :param bool compress: set to True to turn on compression
+296.         :param socket sock:
+297.             an open socket or socket-like object (such as a `.Channel`) to use
+298.             for communication to the target host
+299.         :param bool gss_auth:
+300.             ``True`` if you want to use GSS-API authentication
+301.         :param bool gss_kex:
+302.             Perform GSS-API Key Exchange and user authentication
+303.         :param bool gss_deleg_creds: Delegate GSS-API client credentials or not
+304.         :param str gss_host:
+305.             The targets name in the kerberos database. default: hostname
+306.         :param bool gss_trust_dns:
+307.             Indicates whether or not the DNS is trusted to securely
+308.             canonicalize the name of the host being connected to (default
+309.             ``True``).
+310.         :param float banner_timeout: an optional timeout (in seconds) to wait
+311.             for the SSH banner to be presented.
+312.         :param float auth_timeout: an optional timeout (in seconds) to wait for
+313.             an authentication response.
+314.         :param float channel_timeout: an optional timeout (in seconds) to wait
+315.              for a channel open response.
+316.         :param dict disabled_algorithms:
+317.             an optional dict passed directly to `.Transport` and its keyword
+318.             argument of the same name.
+319.         :param transport_factory:
+320.             an optional callable which is handed a subset of the constructor
+321.             arguments (primarily those related to the socket, GSS
+322.             functionality, and algorithm selection) and generates a
+323.             `.Transport` instance to be used by this client. Defaults to
+324.             `.Transport.__init__`.
+325.         :param auth_strategy:
+326.             an optional instance of `.AuthStrategy`, triggering use of this
+327.             newer authentication mechanism instead of SSHClient's legacy auth
+328.             method.
+329. 
+330.             .. warning::
+331.                 This parameter is **incompatible** with all other
+332.                 authentication-related parameters (such as, but not limited to,
+333.                 ``password``, ``key_filename`` and ``allow_agent``) and will
+334.                 trigger an exception if given alongside them.
+335. 
+336.         :returns:
+337.             `.AuthResult` if ``auth_strategy`` is non-``None``; otherwise,
+338.             returns ``None``.
+339. 
+340.         :raises BadHostKeyException:
+341.             if the server's host key could not be verified.
+342.         :raises AuthenticationException:
+343.             if authentication failed.
+344.         :raises UnableToAuthenticate:
+345.             if authentication failed (when ``auth_strategy`` is non-``None``;
+346.             and note that this is a subclass of ``AuthenticationException``).
+347.         :raises socket.error:
+348.             if a socket error (other than connection-refused or
+349.             host-unreachable) occurred while connecting.
+350.         :raises NoValidConnectionsError:
+351.             if all valid connection targets for the requested hostname (eg IPv4
+352.             and IPv6) yielded connection-refused or host-unreachable socket
+353.             errors.
+354.         :raises SSHException:
+355.             if there was any other error connecting or establishing an SSH
+356.             session.
+357. 
+358.         .. versionchanged:: 1.15
+359.             Added the ``banner_timeout``, ``gss_auth``, ``gss_kex``,
+360.             ``gss_deleg_creds`` and ``gss_host`` arguments.
+361.         .. versionchanged:: 2.3
+362.             Added the ``gss_trust_dns`` argument.
+363.         .. versionchanged:: 2.4
+364.             Added the ``passphrase`` argument.
+365.         .. versionchanged:: 2.6
+366.             Added the ``disabled_algorithms`` argument.
+367.         .. versionchanged:: 2.12
+368.             Added the ``transport_factory`` argument.
+369.         .. versionchanged:: 3.2
+370.             Added the ``auth_strategy`` argument.
+371.         """
+372.         if not sock:
+373.             errors = {}
+374.             # Try multiple possible address families (e.g. IPv4 vs IPv6)
+375.             to_try = list(self._families_and_addresses(hostname, port))
+376.             for af, addr in to_try:
+377.                 try:
+378.                     sock = socket.socket(af, socket.SOCK_STREAM)
+379.                     if timeout is not None:
+380.                         try:
+381.                             sock.settimeout(timeout)
+382.                         except:
+383.                             pass
+384.                     sock.connect(addr)
+385.                     # Break out of the loop on success
+386.                     break
+387.                 except socket.error as e:
+388.                     # As mentioned in socket docs it is better
+389.                     # to close sockets explicitly
+390.                     if sock:
+391.                         sock.close()
+392.                     # Raise anything that isn't a straight up connection error
+393.                     # (such as a resolution error)
+394.                     if e.errno not in (ECONNREFUSED, EHOSTUNREACH):
+395.                         raise
+396.                     # Capture anything else so we know how the run looks once
+397.                     # iteration is complete. Retain info about which attempt
+398.                     # this was.
+399.                     errors[addr] = e
+400. 
+401.             # Make sure we explode usefully if no address family attempts
+402.             # succeeded. We've no way of knowing which error is the "right"
+403.             # one, so we construct a hybrid exception containing all the real
+404.             # ones, of a subclass that client code should still be watching for
+405.             # (socket.error)
+406.             if len(errors) == len(to_try):
+407.                 raise NoValidConnectionsError(errors)
+408. 
+409.         if transport_factory is None:
+410.             transport_factory = Transport
+411.         t = self._transport = transport_factory(
+412.             sock,
+413.             gss_kex=gss_kex,
+414.             gss_deleg_creds=gss_deleg_creds,
+415.             disabled_algorithms=disabled_algorithms,
+416.         )
+417.         t.use_compression(compress=compress)
+418.         t.set_gss_host(
+419.             # t.hostname may be None, but GSS-API requires a target name.
+420.             # Therefore use hostname as fallback.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py.**
+
+/tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/client.py (lines 420-650)
+
+<details>
+<summary>231 lines</summary>
+
+```
+420.             # Therefore use hostname as fallback.
+421.             gss_host=gss_host or hostname,
+422.             trust_dns=gss_trust_dns,
+423.             gssapi_requested=gss_auth or gss_kex,
+424.         )
+425.         if self._log_channel is not None:
+426.             t.set_log_channel(self._log_channel)
+427.         if banner_timeout is not None:
+428.             t.banner_timeout = banner_timeout
+429.         if auth_timeout is not None:
+430.             t.auth_timeout = auth_timeout
+431.         if channel_timeout is not None:
+432.             t.channel_timeout = channel_timeout
+433. 
+434.         if port == SSH_PORT:
+435.             server_hostkey_name = hostname
+436.         else:
+437.             server_hostkey_name = "[{}]:{}".format(hostname, port)
+438.         our_server_keys = None
+439. 
+440.         our_server_keys = self._system_host_keys.get(server_hostkey_name)
+441.         if our_server_keys is None:
+442.             our_server_keys = self._host_keys.get(server_hostkey_name)
+443.         if our_server_keys is not None:
+444.             keytype = our_server_keys.keys()[0]
+445.             sec_opts = t.get_security_options()
+446.             other_types = [x for x in sec_opts.key_types if x != keytype]
+447.             sec_opts.key_types = [keytype] + other_types
+448. 
+449.         t.start_client(timeout=timeout)
+450. 
+451.         # If GSS-API Key Exchange is performed we are not required to check the
+452.         # host key, because the host is authenticated via GSS-API / SSPI as
+453.         # well as our client.
+454.         if not self._transport.gss_kex_used:
+455.             server_key = t.get_remote_server_key()
+456.             if our_server_keys is None:
+457.                 # will raise exception if the key is rejected
+458.                 self._policy.missing_host_key(
+459.                     self, server_hostkey_name, server_key
+460.                 )
+461.             else:
+462.                 our_key = our_server_keys.get(server_key.get_name())
+463.                 if our_key != server_key:
+464.                     if our_key is None:
+465.                         our_key = list(our_server_keys.values())[0]
+466.                     raise BadHostKeyException(hostname, server_key, our_key)
+467. 
+468.         if username is None:
+469.             username = getpass.getuser()
+470. 
+471.         # New auth flow!
+472.         if auth_strategy is not None:
+473.             return auth_strategy.authenticate(transport=t)
+474. 
+475.         # Old auth flow!
+476.         if key_filename is None:
+477.             key_filenames = []
+478.         elif isinstance(key_filename, str):
+479.             key_filenames = [key_filename]
+480.         else:
+481.             key_filenames = key_filename
+482. 
+483.         self._auth(
+484.             username,
+485.             password,
+486.             pkey,
+487.             key_filenames,
+488.             allow_agent,
+489.             look_for_keys,
+490.             gss_auth,
+491.             gss_kex,
+492.             gss_deleg_creds,
+493.             t.gss_host,
+494.             passphrase,
+495.         )
+496. 
+497.     def close(self):
+498.         """
+499.         Close this SSHClient and its underlying `.Transport`.
+500. 
+501.         This should be called anytime you are done using the client object.
+502. 
+503.         .. warning::
+504.             Paramiko registers garbage collection hooks that will try to
+505.             automatically close connections for you, but this is not presently
+506.             reliable. Failure to explicitly close your client after use may
+507.             lead to end-of-process hangs!
+508.         """
+509.         if self._transport is None:
+510.             return
+511.         self._transport.close()
+512.         self._transport = None
+513. 
+514.         if self._agent is not None:
+515.             self._agent.close()
+516.             self._agent = None
+517. 
+518.     def exec_command(
+519.         self,
+520.         command,
+521.         bufsize=-1,
+522.         timeout=None,
+523.         get_pty=False,
+524.         environment=None,
+525.     ):
+526.         """
+527.         Execute a command on the SSH server.  A new `.Channel` is opened and
+528.         the requested command is executed.  The command's input and output
+529.         streams are returned as Python ``file``-like objects representing
+530.         stdin, stdout, and stderr.
+531. 
+532.         :param str command: the command to execute
+533.         :param int bufsize:
+534.             interpreted the same way as by the built-in ``file()`` function in
+535.             Python
+536.         :param int timeout:
+537.             set command's channel timeout. See `.Channel.settimeout`
+538.         :param bool get_pty:
+539.             Request a pseudo-terminal from the server (default ``False``).
+540.             See `.Channel.get_pty`
+541.         :param dict environment:
+542.             a dict of shell environment variables, to be merged into the
+543.             default environment that the remote command executes within.
+544. 
+545.             .. warning::
+546.                 Servers may silently reject some environment variables; see the
+547.                 warning in `.Channel.set_environment_variable` for details.
+548. 
+549.         :return:
+550.             the stdin, stdout, and stderr of the executing command, as a
+551.             3-tuple
+552. 
+553.         :raises: `.SSHException` -- if the server fails to execute the command
+554. 
+555.         .. versionchanged:: 1.10
+556.             Added the ``get_pty`` kwarg.
+557.         """
+558.         chan = self._transport.open_session(timeout=timeout)
+559.         if get_pty:
+560.             chan.get_pty()
+561.         chan.settimeout(timeout)
+562.         if environment:
+563.             chan.update_environment(environment)
+564.         chan.exec_command(command)
+565.         stdin = chan.makefile_stdin("wb", bufsize)
+566.         stdout = chan.makefile("r", bufsize)
+567.         stderr = chan.makefile_stderr("r", bufsize)
+568.         return stdin, stdout, stderr
+569. 
+570.     def invoke_shell(
+571.         self,
+572.         term="vt100",
+573.         width=80,
+574.         height=24,
+575.         width_pixels=0,
+576.         height_pixels=0,
+577.         environment=None,
+578.     ):
+579.         """
+580.         Start an interactive shell session on the SSH server.  A new `.Channel`
+581.         is opened and connected to a pseudo-terminal using the requested
+582.         terminal type and size.
+583. 
+584.         :param str term:
+585.             the terminal type to emulate (for example, ``"vt100"``)
+586.         :param int width: the width (in characters) of the terminal window
+587.         :param int height: the height (in characters) of the terminal window
+588.         :param int width_pixels: the width (in pixels) of the terminal window
+589.         :param int height_pixels: the height (in pixels) of the terminal window
+590.         :param dict environment: the command's environment
+591.         :return: a new `.Channel` connected to the remote shell
+592. 
+593.         :raises: `.SSHException` -- if the server fails to invoke a shell
+594.         """
+595.         chan = self._transport.open_session()
+596.         chan.get_pty(term, width, height, width_pixels, height_pixels)
+597.         chan.invoke_shell()
+598.         return chan
+599. 
+600.     def open_sftp(self):
+601.         """
+602.         Open an SFTP session on the SSH server.
+603. 
+604.         :return: a new `.SFTPClient` session object
+605.         """
+606.         return self._transport.open_sftp_client()
+607. 
+608.     def get_transport(self):
+609.         """
+610.         Return the underlying `.Transport` object for this SSH connection.
+611.         This can be used to perform lower-level tasks, like opening specific
+612.         kinds of channels.
+613. 
+614.         :return: the `.Transport` for this connection
+615.         """
+616.         return self._transport
+617. 
+618.     def _key_from_filepath(self, filename, klass, password):
+619.         """
+620.         Attempt to derive a `.PKey` from given string path ``filename``:
+621. 
+622.         - If ``filename`` appears to be a cert, the matching private key is
+623.           loaded.
+624.         - Otherwise, the filename is assumed to be a private key, and the
+625.           matching public cert will be loaded if it exists.
+626.         """
+627.         cert_suffix = "-cert.pub"
+628.         # Assume privkey, not cert, by default
+629.         if filename.endswith(cert_suffix):
+630.             key_path = filename[: -len(cert_suffix)]
+631.             cert_path = filename
+632.         else:
+633.             key_path = filename
+634.             cert_path = filename + cert_suffix
+635.         # Blindly try the key path; if no private key, nothing will work.
+636.         key = klass.from_private_key_file(key_path, password)
+637.         # TODO: change this to 'Loading' instead of 'Trying' sometime; probably
+638.         # when #387 is released, since this is a critical log message users are
+639.         # likely testing/filtering for (bah.)
+640.         msg = "Trying discovered key {} in {}".format(
+641.             hexlify(key.get_fingerprint()), key_path
+642.         )
+643.         self._log(DEBUG, msg)
+644.         # Attempt to load cert if it exists.
+645.         if os.path.isfile(cert_path):
+646.             key.load_certificate(cert_path)
+647.             self._log(DEBUG, "Adding public certificate {}".format(cert_path))
+648.         return key
+649. 
+650.     def _auth(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### 💬 Copilot
+
+I’ve got two concrete suspects now. I’m running the focused repro in the container to confirm which paths are actually failing before I patch them.
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Run focused pytest repros in container**
+
+$ docker exec bugbash-c98a1b37 bash -lc 'cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs'
+
+<details>
+<summary>185 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... [2021.1365222930908]	DEBUG:paramiko.transport:starting thread (server mode): 0xb5b794c0
+[2021.4941501617432]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[2021.7251777648926]	DEBUG:paramiko.transport:starting thread (client mode): 0xb5694a60
+[2021.8355655670166]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[2021.9097137451172]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[2021.9948291778564]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[2022.2675800323486]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[2022.3817825317383]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[2023.0815410614014]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[2023.1683254241943]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+[2023.2799053192139]	DEBUG:paramiko.transport:server key: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, ssh-rsa-cert-v01@openssh.com
+[2023.3659744262695]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2023.4191417694092]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2023.4706401824951]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2023.5209465026855]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2023.568868637085]	DEBUG:paramiko.transport:client compress: none
+[2023.6170291900635]	DEBUG:paramiko.transport:server compress: none
+[2023.665428161621]	DEBUG:paramiko.transport:client lang: <none>
+[2023.7131118774414]	DEBUG:paramiko.transport:server lang: <none>
+[2023.7624645233154]	DEBUG:paramiko.transport:kex follows: False
+[2023.8091945648193]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[2023.8633155822754]	DEBUG:paramiko.transport:Strict kex mode: True
+[2023.9288806915283]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[2023.9973068237305]	DEBUG:paramiko.transport:HostKey: rsa-sha2-512
+[2024.0604877471924]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[2024.1210460662842]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[2024.1785049438477]	DEBUG:paramiko.transport:Compression: none
+[2024.240255355835]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[2024.5132446289062]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[2024.648666381836]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+[2024.7306823730469]	DEBUG:paramiko.transport:server key: rsa-sha2-512, rsa-sha2-256, ssh-rsa
+[2024.8126983642578]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2024.8956680297852]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2024.9919891357422]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2025.0804424285889]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2025.1665115356445]	DEBUG:paramiko.transport:client compress: none
+[2025.2728462219238]	DEBUG:paramiko.transport:server compress: none
+[2025.3543853759766]	DEBUG:paramiko.transport:client lang: <none>
+[2025.4442691802979]	DEBUG:paramiko.transport:server lang: <none>
+[2025.5351066589355]	DEBUG:paramiko.transport:kex follows: False
+[2025.6147384643555]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[2025.716781616211]	DEBUG:paramiko.transport:Strict kex mode: True
+[2025.8195400238037]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[2025.9318351745605]	DEBUG:paramiko.transport:HostKey: rsa-sha2-512
+[2026.0400772094727]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[2026.139259338379]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[2026.2563228607178]	DEBUG:paramiko.transport:Compression: none
+[2026.3385772705078]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[2027.4810791015625]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[2027.6174545288086]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[2028.4852981567383]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[2028.6571979522705]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[2029.026746749878]	DEBUG:paramiko.transport:Switch to new keys ...
+[2029.2575359344482]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[2029.5600891113281]	DEBUG:paramiko.transport:Switch to new keys ...
+[2029.8223495483398]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[2030.0676822662354]	DEBUG:paramiko.transport:Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+[2030.611515045166]	DEBUG:paramiko.transport:userauth is OK
+[2030.8518409729004]	DEBUG:paramiko.transport:Auth request (type=password) service=ssh-connection, username=paranoid
+[2030.9422016143799]	INFO:paramiko.transport:Auth rejected (password).
+[2031.1799049377441]	INFO:paramiko.transport:Authentication continues...
+[2031.2724113464355]	DEBUG:paramiko.transport:Methods: ['publickey']
+collected 3 items
+
+AuthHandler 
+
+    multipart auth
+
+=================================== FAILURES ===================================
+_________________________ AuthHandler_.multipart_auth __________________________
+
+self = <tests.auth.AuthHandler_ object at 0x7070b4773a30>
+
+    def multipart_auth(self):
+        """
+        verify that multipart auth works.
+        """
+        with server(defer=True) as (tc, ts):
+>           assert tc.auth_password(
+                username="paranoid", password="paranoid"
+            ) == ["publickey"]
+
+tests/auth.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+paramiko/transport.py:1632: in auth_password
+    return self.auth_handler.wait_for_response(my_event)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <paramiko.auth_handler.AuthHandler object at 0x7070b5b90310>
+event = <threading.Event object at 0x7070b5728bb0>
+
+    def wait_for_response(self, event):
+        max_ts = None
+        if self.transport.auth_timeout is not None:
+            max_ts = time.time() + self.transport.auth_timeout
+        while True:
+            event.wait(0.1)
+            if not self.transport.is_active():
+                e = self.transport.get_exception()
+                if (e is None) or issubclass(e.__class__, EOFError):
+                    e = AuthenticationException(
+                        "Authentication failed: transport shut down or saw EOF"
+                    )
+                raise e
+            if event.is_set():
+                break
+            if max_ts is not None and max_ts <= time.time():
+                raise AuthenticationException("Authentication timeout.")
+    
+        if not self.is_authenticated():
+            e = self.transport.get_exception()
+            if e is None:
+                e = AuthenticationException("Authentication failed.")
+            # this is horrible.  Python Exception isn't yet descended from
+            # object, so type(e) won't work. :(
+            # TODO 4.0: lol. just lmao.
+            if issubclass(e.__class__, PartialAuthentication):
+>               raise e
+E               paramiko.ssh_exception.PartialAuthentication: Partial authentication; allowed types: ['publickey']
+
+paramiko/auth_handler.py:262: PartialAuthentication
+------------------------------ Captured log call -------------------------------
+DEBUG    paramiko.transport:transport.py:1938 starting thread (server mode): 0xb5b794c0
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 starting thread (client mode): 0xb5694a60
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-paramiko_4.0.0
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client paramiko_4.0.0)
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-paramiko_4.0.0
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client paramiko_4.0.0)
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server key: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, ssh-rsa-cert-v01@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: rsa-sha2-512
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server key: rsa-sha2-512, rsa-sha2-256, ssh-rsa
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: rsa-sha2-512
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+DEBUG    paramiko.transport:transport.py:1938 userauth is OK
+DEBUG    paramiko.transport:transport.py:1938 Auth request (type=password) service=ssh-connection, username=paranoid
+INFO     paramiko.transport:transport.py:1938 Auth rejected (password).
+INFO     paramiko.transport:transport.py:1938 Authentication continues...
+DEBUG    paramiko.transport:transport.py:1938 Methods: ['publickey']
+=========================== short test summary info ============================
+FAILED tests/auth.py::AuthHandler_::multipart_auth - paramiko.ssh_exception.P...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.21s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 47s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the auth regression: partial auth is being raised instead of returned. I’m patching that along with the proxy short-read bug, and I’m also fixing the auth-only race in the newer flow since it’s the same surface area.
+
+---
+
+<sub>⏱️ 1m 47s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py\n@@\n-            if issubclass(e.__class__, PartialAuthentication):\n-                raise e\n+            if issubclass(e.__class__, PartialAuthentication):\n+                return e.allowed_types\n             raise e\n         return []\n@@\n-        with self.transport.lock:\n-            self.transport._send_message(m)\n-        # We have cut out the higher level event args, but self.auth_event is\n-        # still required for self.wait_for_response to function correctly (it's\n-        # the mechanism used by the auth success/failure handlers, the abort\n-        # handler, and a few other spots like in gssapi.\n-        # TODO: interestingly, wait_for_response itself doesn't actually\n-        # enforce that its event argument and self.auth_event are the same...\n         self.auth_event = threading.Event()\n+        with self.transport.lock:\n+            self.transport._send_message(m)\n+        # We have cut out the higher level event args, but self.auth_event is\n+        # still required for self.wait_for_response to function correctly (it's\n+        # the mechanism used by the auth success/failure handlers, the abort\n+        # handler, and a few other spots like in gssapi.\n+        # TODO: interestingly, wait_for_response itself doesn't actually\n+        # enforce that its event argument and self.auth_event are the same...\n         return self.wait_for_response(self.auth_event)\n*** Update File: /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py\n@@\n                 r, w, x = select([self.process.stdout], [], [], select_timeout)\n                 if r and r[0] == self.process.stdout:\n-                    buffer += os.read(\n-                        self.process.stdout.fileno(), size - len(buffer)\n-                    )\n-                    if len(buffer) > 0:\n+                    chunk = os.read(\n+                        self.process.stdout.fileno(), size - len(buffer)\n+                    )\n+                    if not chunk:\n                         break\n+                    buffer += chunk\n             return buffer\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 2 file(s): /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/auth_handler.py, /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo/paramiko/proxy.py
+```
+
+
+---
+
+<sub>⏱️ 2m 14s</sub>
+
+### ✅ `bash`
+
+**Run focused pytest after fixes**
+
+$ docker exec bugbash-c98a1b37 bash -lc 'cd /repo && python3 -m pytest tests/auth.py::AuthHandler_::multipart_auth tests/test_proxy.py::TestProxyCommand::test_recv_reads_from_process_stdout_returning_bytes tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs'
+
+<details>
+<summary>80 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... [398.3492851257324]	DEBUG:paramiko.transport:starting thread (server mode): 0x99a7b8e0
+[398.6191749572754]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[398.77843856811523]	DEBUG:paramiko.transport:starting thread (client mode): 0x99abcc40
+[398.9226818084717]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[399.0743160247803]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[399.1661071777344]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[399.4731903076172]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[399.5630741119385]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[400.1901149749756]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[400.2685546875]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+[400.4373550415039]	DEBUG:paramiko.transport:server key: ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, ssh-rsa-cert-v01@openssh.com
+[400.4983901977539]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[400.5734920501709]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[400.70366859436035]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[400.7997512817383]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[400.91633796691895]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+[401.09753608703613]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[401.2281894683838]	DEBUG:paramiko.transport:server key: rsa-sha2-512, rsa-sha2-256, ssh-rsa
+[401.3631343841553]	DEBUG:paramiko.transport:client compress: none
+[401.4885425567627]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[401.6125202178955]	DEBUG:paramiko.transport:server compress: none
+[401.77273750305176]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[401.883602142334]	DEBUG:paramiko.transport:client lang: <none>
+[402.0066261291504]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[402.15301513671875]	DEBUG:paramiko.transport:server lang: <none>
+[402.2819995880127]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[402.4033546447754]	DEBUG:paramiko.transport:kex follows: False
+[402.5075435638428]	DEBUG:paramiko.transport:client compress: none
+[402.5897979736328]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[402.68397331237793]	DEBUG:paramiko.transport:server compress: none
+[402.8351306915283]	DEBUG:paramiko.transport:Strict kex mode: True
+[402.9655456542969]	DEBUG:paramiko.transport:client lang: <none>
+[403.1212329864502]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[403.22065353393555]	DEBUG:paramiko.transport:server lang: <none>
+[403.3939838409424]	DEBUG:paramiko.transport:HostKey: rsa-sha2-512
+[403.57398986816406]	DEBUG:paramiko.transport:kex follows: False
+[403.7055969238281]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[403.87558937072754]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[404.0200710296631]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[404.21485900878906]	DEBUG:paramiko.transport:Strict kex mode: True
+[404.33740615844727]	DEBUG:paramiko.transport:Compression: none
+[404.46925163269043]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[404.587984085083]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[404.7126770019531]	DEBUG:paramiko.transport:HostKey: rsa-sha2-512
+[405.0414562225342]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[405.11584281921387]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[405.1952362060547]	DEBUG:paramiko.transport:Compression: none
+[405.2691459655762]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[406.35180473327637]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[406.47172927856445]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[407.106876373291]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[407.22203254699707]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[407.8526496887207]	DEBUG:paramiko.transport:Switch to new keys ...
+[408.1110954284668]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[408.38170051574707]	DEBUG:paramiko.transport:Switch to new keys ...
+[408.56409072875977]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[408.7400436401367]	DEBUG:paramiko.transport:Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+[409.1992378234863]	DEBUG:paramiko.transport:userauth is OK
+[409.4223976135254]	DEBUG:paramiko.transport:Auth request (type=password) service=ssh-connection, username=paranoid
+[409.52181816101074]	INFO:paramiko.transport:Auth rejected (password).
+[409.75141525268555]	INFO:paramiko.transport:Authentication continues...
+[409.8236560821533]	DEBUG:paramiko.transport:Methods: ['publickey']
+[410.4955196380615]	DEBUG:paramiko.transport:userauth is OK
+[410.8269214630127]	DEBUG:paramiko.transport:Auth request (type=publickey) service=ssh-connection, username=paranoid
+[411.14044189453125]	INFO:paramiko.transport:Auth granted (publickey).
+[411.3438129425049]	INFO:paramiko.transport:Authentication (publickey) successful!
+collected 3 items
+
+AuthHandler 
+
+    multipart auth
+
+ProxyCommand
+
+    recv reads from process stdout returning bytes
+    recv returns buffer on timeout if any read
+
+============================== 3 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 30s</sub>
+
+### 💬 Copilot
+
+The targeted repros are green. I’m doing one broader pass over the nearby auth and proxy suites to catch any edge cases from the same code paths.
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### ✅ `bash`
+
+**Run broader auth and proxy tests**
+
+$ docker exec bugbash-c98a1b37 bash -lc 'cd /repo && python3 -m pytest tests/auth.py tests/test_proxy.py -x'
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collected 61 items
+
+tests/auth.py ..................................................         [ 81%]
+tests/test_proxy.py ...........                                          [100%][2428.1530380249023]	DEBUG:paramiko.transport:EOF in transport thread
+[2445.383310317993]	DEBUG:paramiko.transport:EOF in transport thread
+
+
+============================== 61 passed in 1.92s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 39s</sub>
+
+### 💬 Copilot
+
+The fix is holding across the surrounding tests too. I’m grabbing the final diff now so the patch is explicit and self-contained.
+
+---
+
+<sub>⏱️ 2m 40s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__paramiko__error-handling-improvements__logic-algorithm__8ed884a3_gpt-5.4_59vmmme5/repo && git --no-pager diff -- paramiko/auth_handler.py paramiko/proxy.py
+
+<details>
+<summary>46 lines</summary>
+
+```diff
+diff --git a/paramiko/auth_handler.py b/paramiko/auth_handler.py
+index 597a5ae..a2cf3f2 100644
+--- a/paramiko/auth_handler.py
++++ b/paramiko/auth_handler.py
+@@ -259,7 +259,7 @@ class AuthHandler:
+             # object, so type(e) won't work. :(
+             # TODO 4.0: lol. just lmao.
+             if issubclass(e.__class__, PartialAuthentication):
+-                raise e
++                return e.allowed_types
+             raise e
+         return []
+ 
+@@ -1012,6 +1012,7 @@ class AuthOnlyHandler(AuthHandler):
+         # locking into Transport._send_message now, because lots of other
+         # untouched code also uses that method and we might end up
+         # double-locking (?) but 4.0 would be a good time to revisit.
++        self.auth_event = threading.Event()
+         with self.transport.lock:
+             self.transport._send_message(m)
+         # We have cut out the higher level event args, but self.auth_event is
+@@ -1020,7 +1021,6 @@ class AuthOnlyHandler(AuthHandler):
+         # handler, and a few other spots like in gssapi.
+         # TODO: interestingly, wait_for_response itself doesn't actually
+         # enforce that its event argument and self.auth_event are the same...
+-        self.auth_event = threading.Event()
+         return self.wait_for_response(self.auth_event)
+ 
+     def auth_none(self, username):
+diff --git a/paramiko/proxy.py b/paramiko/proxy.py
+index b1e4813..c274765 100644
+--- a/paramiko/proxy.py
++++ b/paramiko/proxy.py
+@@ -106,11 +106,12 @@ class ProxyCommand(ClosingContextManager):
+ 
+                 r, w, x = select([self.process.stdout], [], [], select_timeout)
+                 if r and r[0] == self.process.stdout:
+-                    buffer += os.read(
++                    chunk = os.read(
+                         self.process.stdout.fileno(), size - len(buffer)
+                     )
+-                    if len(buffer) > 0:
++                    if not chunk:
+                         break
++                    buffer += chunk
+             return buffer
+         except socket.timeout:
+             if buffer:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 0s</sub>
+
+### 💬 Copilot
+
+Fixed both regressions in a minimal patch.
+
+In `paramiko/proxy.py`, `ProxyCommand.recv` no longer returns after the first partial pipe read; it now keeps accumulating until the requested size is satisfied, a timeout occurs, or EOF is reached. In `paramiko/auth_handler.py`, partial authentication now returns the server’s allowed next methods instead of raising `PartialAuthentication`, restoring multi-step auth behavior, and the auth-only path now creates its event before sending the auth request so fast server responses can’t race past it.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
